@@ -794,52 +794,9 @@
 <!-- [X590-OPT] 开始按钮原生兜底：不依赖任何游戏内定时器，确保按钮出现且可点 -->
 
 
-  <script src="legacy/001-core-engine.js"></script>
-  <script src="legacy/002-opening-video.js"></script>
-  <script src="legacy/003-bgm-playlist.js"></script>
-  <script src="legacy/004-core-engine-part2.js"></script>
-  <script src="legacy/005-pixel-art.js"></script>
-  <script src="legacy/006-core-engine-part3.js"></script>
-  <script src="legacy/007-campus-photos.js"></script>
-  <script src="legacy/008-core-engine-part4.js"></script>
-  <script src="legacy/009-bell-video.js"></script>
-  <script src="legacy/010-core-engine-part5.js"></script>
-  <script src="legacy/011-goldminer-assets.js"></script>
-  <script src="legacy/012-opening-frames.js"></script>
-  <script src="legacy/013-opening-audio.js"></script>
-  <script src="legacy/014-core-engine-part6.js"></script>
-  <script src="legacy/015-patch-556-sub.js"></script>
-  <script src="legacy/016-patch-558-theme.js"></script>
-  <script src="legacy/017-patch-559.js"></script>
-  <script src="legacy/018-patch-559-v3.js"></script>
-  <script src="legacy/019-patch-5510-lyric.js"></script>
-  <script src="legacy/020-patch-5511-log.js"></script>
-  <script src="legacy/021-patch-5513.js"></script>
-  <script src="legacy/022-patch-56.js"></script>
-  <script src="legacy/023-patch-565.js"></script>
-  <script src="legacy/024-patch-570.js"></script>
-  <script src="legacy/025-patch-580.js"></script>
-  <script src="legacy/026-xz-b64-558.js"></script>
-  <script src="legacy/027-patch-580-part2.js"></script>
-  <script src="legacy/028-patch-590.js"></script>
-  <script src="legacy/029-script-14.js"></script>
-  <script src="legacy/030-script-15.js"></script>
-  <script src="legacy/031-script-16.js"></script>
-  <script src="legacy/032-script-17.js"></script>
-  <script src="legacy/033-x56-patch-js.js"></script>
-  <script src="legacy/034-x56-hero-logo.js"></script>
-  <script src="legacy/035-x56-patch-js-part2.js"></script>
-  <script src="legacy/036-x565-patch-js.js"></script>
-  <script src="legacy/037-x570-patch-js.js"></script>
-  <script src="legacy/038-x570img-asset.js"></script>
-  <script src="legacy/039-x570img-asset-2.js"></script>
-  <script src="legacy/040-x570img-asset-3.js"></script>
-  <script src="legacy/041-x570img-asset-4.js"></script>
-  <script src="legacy/042-x570-patch-js-part2.js"></script>
+  <script src="legacy/bundle-1.js"></script>
   <script type="text/plain" data-xz-lazy="legacy/043-xz580js.js"></script>
-  <script src="legacy/044-x590-js.js"></script>
-  <script src="legacy/045-script-23.js"></script>
-  <script src="legacy/046-script-24.js"></script>
+  <script src="legacy/bundle-2.js"></script>
   <script>(function(){var state=0,waiters=[];function finish(){state=2;var fns=waiters.splice(0);for(var i=0;i<fns.length;i++){try{fns[i]()}catch(e){}}}function load(){if(state)return;var nodes=[].slice.call(document.querySelectorAll("script[data-xz-lazy]"));if(!nodes.length){state=2;finish();return}state=1;var left=nodes.length;function tick(){if(--left<=0)finish()}for(var i=0;i<nodes.length;i++){(function(el){var s=document.createElement("script");s.async=false;s.src=el.getAttribute("data-xz-lazy");s.onload=tick;s.onerror=function(){el.setAttribute("data-xz-lazy-error","1");tick()};el.parentNode.insertBefore(s,el.nextSibling)})(nodes[i])}}window.__xzLoadLegacy=load;window.__xzLegacyReady=function(fn){if(state===2){try{fn()}catch(e){}}else waiters.push(fn)};var types=["pointerdown","touchstart","keydown","wheel"];for(var t=0;t<types.length;t++){document.addEventListener(types[t],load,{capture:true,once:true,passive:true})}setTimeout(load,60000)})()</script>
 </body>
 </html>
