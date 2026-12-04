@@ -14,18 +14,18 @@
     poem: 'legacy/inline/415ddbf9320262bb.webp',
     xizi: 'legacy/inline/6418d4b92201de08.webp',
     /* real photos */
-    aerial_main: 'legacy/inline/bfa9d6f077c4c776.jpg',
-    school_gate: 'legacy/inline/fc36f65d8910df7f.jpg',
-    aerial_lake: 'legacy/inline/26d061d688677166.jpg',
-    school_build: 'legacy/inline/57ec0aba67ad9376.jpg',
-    campus_path: 'legacy/inline/555782e08a6218e7.jpg',
-    aerial_track: 'legacy/inline/bb548e543f8ce4ab.jpg',
-    field_top: 'legacy/inline/a4e6352147ae53ea.jpg',
-    track_run: 'legacy/inline/0d7b119fdba924c9.jpg',
-    stage: 'legacy/inline/25aa388198a93617.jpg',
-    highjump: 'legacy/inline/4d3b4ec26133ac55.jpg',
-    sports_meet: 'legacy/inline/a416022857ba03f9.jpg',
-    landmark: 'legacy/inline/63ae5983500008ff.jpg'
+    aerial_main: 'legacy/inline/bfa9d6f077c4c776.webp',
+    school_gate: 'legacy/inline/fc36f65d8910df7f.webp',
+    aerial_lake: 'legacy/inline/26d061d688677166.webp',
+    school_build: 'legacy/inline/57ec0aba67ad9376.webp',
+    campus_path: 'legacy/inline/555782e08a6218e7.webp',
+    aerial_track: 'legacy/inline/bb548e543f8ce4ab.webp',
+    field_top: 'legacy/inline/a4e6352147ae53ea.webp',
+    track_run: 'legacy/inline/0d7b119fdba924c9.webp',
+    stage: 'legacy/inline/25aa388198a93617.webp',
+    highjump: 'legacy/inline/4d3b4ec26133ac55.webp',
+    sports_meet: 'legacy/inline/a416022857ba03f9.webp',
+    landmark: 'legacy/inline/63ae5983500008ff.webp'
   };
 })();
 
