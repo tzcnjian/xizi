@@ -10722,7 +10722,7 @@ try {
       splash.appendChild(mask);
       var title = document.createElement("div");
       title.style.cssText = "position:relative;z-index:2;text-align:center;margin-bottom:40px;animation:titleFadeIn 1.2s ease-out";
-      title.innerHTML = '<div style="font-size:56px;font-weight:900;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.8),0 0 40px rgba(124,156,255,.4);letter-spacing:4px">杭州西子实验学校</div><div style="font-size:32px;font-weight:700;color:#ffd166;text-shadow:0 2px 10px rgba(0,0,0,.6);margin-top:8px;letter-spacing:8px">模拟器</div><div style="font-size:16px;color:rgba(255,255,255,.6);margin-top:12px;letter-spacing:2px">Version 10.9.43 PRO</div>';
+      title.innerHTML = '<div style="font-size:56px;font-weight:900;color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.8),0 0 40px rgba(124,156,255,.4);letter-spacing:4px">杭州西子实验学校</div><div style="font-size:32px;font-weight:700;color:#ffd166;text-shadow:0 2px 10px rgba(0,0,0,.6);margin-top:8px;letter-spacing:8px">模拟器</div><div style="font-size:16px;color:rgba(255,255,255,.6);margin-top:12px;letter-spacing:2px">Version 10.9.44 PRO</div>';
       splash.appendChild(title);
       var btnGroup = document.createElement("div");
       btnGroup.style.cssText = "position:relative;z-index:2;display:flex;flex-direction:column;gap:14px;width:280px";
@@ -13171,7 +13171,7 @@ function Q_prev() {
 })();
 var XZ561 = { ver: "5.5.6.888" };
 window.XZ_NEW_START = true;
-window.XZ_VER = "10.9.43 PRO";
+window.XZ_VER = "10.9.44 PRO";
 var _bellAudio = null;
 function xzBellAudio() {
   if (_bellAudio) return _bellAudio;
@@ -39474,7 +39474,7 @@ var X56Version = {
 window.X56Version = X56Version;
 
 X56.inits.push(function () {
-  window.XZ_VER = "10.9.43 PRO";
+  window.XZ_VER = "10.9.44 PRO";
   try { document.title = "杭州西子实验学校模拟器 5.6"; } catch (e) {}
 });
 
@@ -54374,7 +54374,7 @@ X570IMG.heart='legacy/inline/282a406180e7e033.webp';
 
   /* ---------- 模块注册 / 启动（单例，逐个跑，错误隔离） ---------- */
   var X570 = {
-    ver: "10.9.43 PRO",
+    ver: "10.9.44 PRO",
     name: "心之所向 · PRO 收官",
     modules: [],
     register: function (name, fn, stage) { this.modules.push({ name: name, fn: fn, done: false, error: null, stage: stage || 0 }); },
@@ -54781,7 +54781,7 @@ X570IMG.heart='legacy/inline/282a406180e7e033.webp';
     var box = document.createElement("div");
     box.id = "x570Toolbox";
     box.innerHTML =
-      '<div class="x570-tb-head"><b>🧰 工具箱</b><span style="font-size:12px;opacity:.6">10.9.43 PRO</span></div>' +
+      '<div class="x570-tb-head"><b>🧰 工具箱</b><span style="font-size:12px;opacity:.6">10.9.44 PRO</span></div>' +
       '<div class="x570-tb-grid" id="x570TbGgrid"></div>';
     document.body.appendChild(box);
     var grid = $("x570TbGgrid");
@@ -69376,8 +69376,8 @@ X570IMG.heart='legacy/inline/282a406180e7e033.webp';
 
   /* 统一对外版本号：本层最后加载，强制锁定为 5.7.0（覆盖旧层里散落的 XZ_VER 赋值） */
   try {
-    window.XZ_VER = "10.9.43 PRO";
-    var setVer = function () { try { window.XZ_VER = "10.9.43 PRO"; } catch (e) {} };
+    window.XZ_VER = "10.9.44 PRO";
+    var setVer = function () { try { window.XZ_VER = "10.9.44 PRO"; } catch (e) {} };
     setVer();
     setTimeout(setVer, 500);
     setTimeout(setVer, 2000);
