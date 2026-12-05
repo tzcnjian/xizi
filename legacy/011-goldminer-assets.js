@@ -1,1 +1,0 @@
-var GM_ASSETS={"goldbar":"legacy/inline/b2941c5b66ed2e32.webp","diamond":"legacy/inline/fe44ec9c3a1fabbf.webp","moneybag":"legacy/inline/2faf52df18769a90.webp","goldnugget":"legacy/inline/552cce38146f0176.webp"};
