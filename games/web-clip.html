@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>网页采集器 · 绑定网站复制 · 西子工作室</title>
+<meta name="description" content="可绑定的网站复制插件：检测已打开的网站、强制复制模式、自动滚动采集、勾选自动发送到 Xizi AI 对话框。西子工作室出品。">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{
+  --bg:#f7f4ec; --bg2:#f0ebe0; --card:#ffffff; --card2:#faf7f0;
+  --ink:#2c2418; --sub:#8a7d68; --dim:#a89a82; --gold:#b99355; --gold-deep:#9a7438;
+  --accent:#3f7dd6; --accent2:#2f62ad; --red:#d9534f; --green:#3f9d6d;
+  --line:rgba(185,147,85,.24); --line-soft:rgba(44,36,24,.09);
+  --shadow:0 12px 32px -14px rgba(80,60,30,.2);
+  --r:20px; --r-sm:12px;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14171d; --bg2:#0e1116; --card:#1b1f27; --card2:#202530;
+    --ink:#e7edf4; --sub:#8a94a3; --dim:#5f6b7e; --gold:#d3ad6d; --gold-deep:#e6c488;
+    --accent:#5b93e8; --accent2:#7aa7ee;
+    --line:rgba(211,173,109,.18); --line-soft:rgba(255,255,255,.07);
+    --shadow:0 14px 40px -16px rgba(0,0,0,.6);
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(1200px 520px at 50% -10%, var(--card) 0%, var(--bg) 55%, var(--bg2) 100%);
+  color:var(--ink); min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow);position:sticky;top:0;z-index:10}
+.logo{font-size:16px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.logo .ic{color:var(--gold-deep)}
+.logo .tag{font-size:10px;color:var(--gold-deep);font-weight:600;margin-left:5px;border:1px solid var(--line);border-radius:6px;padding:1px 6px}
+.spacer{flex:1}
+.ibtn{border:1px solid var(--line-soft);background:var(--card2);color:var(--sub);border-radius:10px;padding:7px 12px;font-size:12.5px;cursor:pointer;transition:.15s;white-space:nowrap}
+.ibtn:hover{color:var(--ink);border-color:var(--line)}
+.ibtn.on{color:var(--accent);border-color:var(--accent);background:rgba(63,125,214,.08)}
+
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line-soft);border-radius:var(--r);box-shadow:var(--shadow);padding:20px}
+.card h2{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.card h2 .bar{width:4px;height:16px;background:var(--gold);border-radius:2px}
+.card .desc{font-size:12.5px;color:var(--sub);line-height:1.7;margin-bottom:14px}
+.card label{display:block;font-size:12px;color:var(--sub);margin:12px 0 6px}
+
+input[type=text],textarea{width:100%;padding:11px 13px;border:1px solid var(--line-soft);border-radius:12px;background:var(--card2);color:var(--ink);font-size:14px;font-family:inherit;line-height:1.6;resize:vertical}
+input[type=text]:focus,textarea:focus{outline:none;border-color:var(--accent)}
+textarea.big{min-height:150px}
+
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;margin-top:10px}
+.btn-primary:hover{background:var(--accent2)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#fff;border:none;border-radius:12px;padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;margin-top:10px}
+.btn-gold:hover{filter:brightness(1.06)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-row .btn-primary,.btn-row .btn-gold{flex:1;min-width:130px;margin-top:0}
+
+.status{font-size:12.5px;margin-top:10px;padding:9px 12px;border-radius:10px;display:none;line-height:1.55;word-break:break-word}
+.status.ok{display:block;background:rgba(63,157,109,.12);color:var(--green);border:1px solid rgba(63,157,109,.3)}
+.status.err{display:block;background:rgba(217,83,79,.1);color:var(--red);border:1px solid rgba(217,83,79,.3)}
+.status.info{display:block;background:rgba(63,125,214,.1);color:var(--accent);border:1px solid rgba(63,125,214,.3)}
+
+/* 网站列表 */
+.site-list{display:flex;flex-direction:column;gap:8px}
+.site-item{display:flex;align-items:center;gap:10px;padding:11px 13px;border:1px solid var(--line-soft);border-radius:14px;background:var(--card2);transition:.15s;cursor:pointer}
+.site-item:hover{border-color:var(--line)}
+.site-item.on{border-color:var(--gold);background:rgba(185,147,85,.08)}
+.site-item .fav{width:34px;height:34px;border-radius:10px;background:var(--card);border:1px solid var(--line-soft);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.site-item .sinfo{flex:1;min-width:0}
+.site-item .sname{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site-item .surl{font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.site-item .sbtn{border:1px solid var(--line-soft);background:var(--card);color:var(--sub);border-radius:8px;padding:4px 9px;font-size:11px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.site-item .sbtn:hover{color:var(--ink);border-color:var(--line)}
+.site-item .sbtn.go{color:var(--accent)}
+.site-item .sbtn.del:hover{color:var(--red);border-color:var(--red)}
+.empty-tip{text-align:center;color:var(--dim);font-size:12.5px;padding:20px 0}
+
+/* 采集预览 */
+.clip-preview{border:1px solid var(--line-soft);border-radius:14px;overflow:hidden;background:var(--card2)}
+.clip-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line-soft);background:var(--card)}
+.clip-head span{font-size:12px;color:var(--sub)}
+.clip-head b{font-size:11px;color:var(--gold-deep);font-family:ui-monospace,monospace}
+.clip-body{max-height:260px;overflow-y:auto;padding:12px 13px;font-size:13px;line-height:1.75;white-space:pre-wrap;word-break:break-word;color:var(--ink)}
+
+/* 模式切换（分段控件） */
+.seg{display:flex;gap:3px;padding:3px;border-radius:12px;background:var(--card2);border:1px solid var(--line-soft)}
+.seg button{flex:1;min-height:34px;border:none;border-radius:10px;font-size:12px;color:var(--sub);cursor:pointer;background:transparent;transition:.15s;padding:0 10px}
+.seg button.on{color:#23180a;background:linear-gradient(135deg,#f6d98a,#e6b95c);font-weight:600}
+
+/* 书签脚本代码框 */
+.codebox{border:1px solid var(--line-soft);border-radius:12px;overflow:hidden;margin-top:10px;background:var(--bg2)}
+.codehead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border-bottom:1px solid var(--line-soft);background:var(--card2)}
+.codehead span{font-size:12px;color:var(--sub)}
+.code{display:block;padding:12px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11.5px;line-height:1.6;color:var(--ink);white-space:pre-wrap;word-break:break-all;overflow-x:auto;max-height:160px;overflow-y:auto}
+.hint{font-size:12px;color:var(--sub);line-height:1.75;margin-top:10px}
+.hint a{color:var(--accent)}
+.hint b{color:var(--gold-deep)}
+
+details{background:var(--card2);border:1px solid var(--line-soft);border-radius:12px;padding:11px 13px;margin-top:12px}
+details summary{cursor:pointer;font-size:13px;color:var(--gold-deep);font-weight:600;user-select:none}
+details .inner{margin-top:10px}
+details .inner p{font-size:12.5px;color:var(--sub);line-height:1.75;margin:6px 0}
+
+.footer{text-align:center;font-size:12px;color:var(--dim);padding:6px 0 24px}
+.footer a{color:var(--accent);text-decoration:none}
+
+@media (max-width:640px){
+  .logo{font-size:14px}
+  .card{padding:15px}
+  .btn-row .btn-primary,.btn-row .btn-gold{min-width:100%}
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo"><span class="ic">🧲</span> <span data-i18n="logoTitle">网页采集器 · 绑定网站复制</span> <span class="tag">西子工作室</span></div>
+    <div class="spacer"></div>
+    <button class="ibtn" id="langBtn" type="button">EN</button>
+  </header>
+
+  <main class="wrap">
+    <!-- ① 已绑定网站 -->
+    <section class="card">
+      <h2><span class="bar"></span><span data-i18n="sec1Title">已绑定的网站</span></h2>
+      <p class="desc" data-i18n="sec1Desc">添加你需要采集内容的网站。点「打开」会在新窗口打开该网站，随后即可用下方书签脚本启用强制复制与自动滚动采集。</p>
+      <div class="site-list" id="siteList"></div>
+      <label data-i18n="addLabel">添加网站（输入网址）</label>
+      <div style="display:flex;gap:8px">
+        <input type="text" id="siteUrl" placeholder="https://example.com/article/123" spellcheck="false">
+        <button class="ibtn" id="addBtn" type="button" style="flex-shrink:0;align-self:flex-end" data-i18n="addBtn">＋ 添加</button>
+      </div>
+      <div class="status" id="siteStatus"></div>
+    </section>
+
+    <!-- ② 强制复制 + 自动滚动采集 -->
+    <section class="card">
+      <h2><span class="bar"></span><span data-i18n="sec2Title">采集模式</span></h2>
+      <p class="desc" data-i18n="sec2Desc">在目标网站点击对应书签脚本：① 解除禁复制；② 自动滚动到底部并抓取全文。采集到的文字会存入本页，供勾选发送。</p>
+
+      <details open>
+        <summary data-i18n="unblockTitle">🔓 强制复制书签（解除禁复制）</summary>
+        <div class="inner">
+          <p data-i18n="unblockDesc">很多网站禁止选中/复制。收藏此脚本为书签，在目标页点击即可解除限制，然后正常选中复制。</p>
+          <div class="codebox">
+            <div class="codehead"><span data-i18n="bookmarkLabel">书签脚本</span><button class="ibtn" type="button" data-copy="unblockCode" data-i18n="copySmall">复制</button></div>
+            <code class="code" id="unblockCode"></code>
+          </div>
+        </div>
+      </details>
+
+      <details open>
+        <summary data-i18n="scrollTitle">📜 自动滚动采集书签（抓取全文）</summary>
+        <div class="inner">
+          <p data-i18n="scrollDesc">在目标页点击后，自动匀速滚动到页面底部，抓取正文标题 + 全部段落文字，完成后自动复制并回写到采集器（同源时）。</p>
+          <div class="codebox">
+            <div class="codehead"><span data-i18n="bookmarkLabel2">书签脚本</span><button class="ibtn" type="button" data-copy="scrollCode" data-i18n="copySmall">复制</button></div>
+            <code class="code" id="scrollCode"></code>
+          </div>
+          <p class="hint" data-i18n="manualTip">手动方式：解除禁复制后，在目标页手动选中文字复制，回到本页点「📋 读取剪贴板」即可填入预览框。</p>
+        </div>
+      </details>
+
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn-primary" id="readBtn" type="button" data-i18n="readBtn">📋 读取剪贴板</button>
+        <button class="btn-gold" id="sendBtn" type="button" data-i18n="sendBtn">🚀 发送到 AI</button>
+      </div>
+      <div class="status" id="clipStatus"></div>
+    </section>
+
+    <!-- ③ 采集预览 -->
+    <section class="card">
+      <h2><span class="bar"></span><span data-i18n="sec3Title">采集内容预览</span></h2>
+      <p class="desc" data-i18n="sec3Desc">采集到的文字会显示在下方，可编辑后再发送。点击「发送到 AI」将按下方模式处理。</p>
+      <div class="clip-preview">
+        <div class="clip-head"><span data-i18n="previewLabel">预览</span><b id="clipCount">0 字</b></div>
+        <div class="clip-body" id="clipPreview" contenteditable="true" data-i18n-ph="previewPh"></div>
+      </div>
+      <label data-i18n="modeLabel">发送模式</label>
+      <div class="seg" id="modeSeg">
+        <button data-mode="auto" class="on" type="button" data-i18n="modeAuto">勾选后自动发送</button>
+        <button data-mode="direct" type="button" data-i18n="modeDirect">复制后直接发送</button>
+      </div>
+      <p class="hint" id="modeHint" data-i18n="modeHintAuto"></p>
+    </section>
+
+    <div class="footer">
+      <span data-i18n="footer">西子工作室出品 · 本地浏览器完成，不经过任何服务器 · </span>
+      <a href="ds-api.html" data-i18n="aiLink">前往 Xizi AI 中枢</a>
+    </div>
+  </main>
+
+<script>
+(function(){
+  'use strict';
+  var L = 'zh';
+  var T = {
+    zh: {
+      logoTitle:'网页采集器 · 绑定网站复制',
+      sec1Title:'已绑定的网站', sec1Desc:'添加你需要采集内容的网站。点「打开」会在新窗口打开该网站，随后即可用下方书签脚本启用强制复制与自动滚动采集。',
+      addLabel:'添加网站（输入网址）', addBtn:'＋ 添加', empty:'还没有绑定网站，先在上方添加一个吧',
+      sec2Title:'采集模式', sec2Desc:'在目标网站点击对应书签脚本：① 解除禁复制；② 自动滚动到底部并抓取全文。采集到的文字会存入本页，供勾选发送。',
+      unblockTitle:'🔓 强制复制书签（解除禁复制）', unblockDesc:'很多网站禁止选中/复制。收藏此脚本为书签，在目标页点击即可解除限制，然后正常选中复制。',
+      bookmarkLabel:'书签脚本', bookmarkLabel2:'自动滚动采集书签脚本', copySmall:'复制',
+      scrollTitle:'📜 自动滚动采集书签（抓取全文）', scrollDesc:'在目标页点击后，自动匀速滚动到页面底部，抓取正文标题 + 全部段落文字，完成后自动复制并回写到采集器（同源时）。',
+      manualTip:'手动方式：解除禁复制后，在目标页手动选中文字复制，回到本页点「📋 读取剪贴板」即可填入预览框。',
+      readBtn:'📋 读取剪贴板', sendBtn:'🚀 发送到 AI',
+      sec3Title:'采集内容预览', sec3Desc:'采集到的文字会显示在下方，可编辑后再发送。点击「发送到 AI」将按下方模式处理。',
+      previewLabel:'预览', previewPh:'采集的文字会显示在这里，也可直接输入…',
+      modeLabel:'发送模式',
+      modeAuto:'勾选后自动发送', modeDirect:'复制后直接发送',
+      modeHintAuto:'勾选后自动发送：点「发送到 AI」即把内容写入剪贴板并跳转 AI 中枢，由 AI 站自动读取填入输入框，你确认后发送。',
+      modeHintDirect:'复制后直接发送：点「发送到 AI」即复制内容并打开 AI 中枢，手动 Ctrl+V 粘贴（或点输入框下「📋 粘贴」按钮）后发送。',
+      copied:'✅ 已复制', copyFailed:'复制失败，请手动 Ctrl+C',
+      readUnsupported:'浏览器不支持读取剪贴板（需 HTTPS）', readEmpty:'剪贴板为空', readOk:'已读取 ',
+      sentToAi:'已复制并打开 AI 中枢', addOk:'已添加', addBad:'请输入有效网址', openErr:'无法打开该网址',
+      footer:'西子工作室出品 · 本地浏览器完成，不经过任何服务器 · ', aiLink:'前往 Xizi AI 中枢'
+    },
+    en: {
+      logoTitle:'Web Clipper · Site Copy',
+      sec1Title:'Bound Sites', sec1Desc:'Add sites you want to clip from. Click "Open" to open in a new window, then use the bookmarklets below to force-copy and auto-scroll. ',
+      addLabel:'Add site (URL)', addBtn:'＋ Add', empty:'No sites yet. Add one above.',
+      sec2Title:'Clip Modes', sec2Desc:'On the target site, click the bookmarklets: ① unblock copy; ② auto-scroll to bottom and capture full text. Captured text is stored here for sending.',
+      unblockTitle:'🔓 Force-copy bookmarklet (unblock copy)', unblockDesc:'Many sites block selection/copy. Save this as a bookmark and click it on the target page to lift the restriction.',
+      bookmarkLabel:'Bookmarklet', bookmarkLabel2:'Auto-scroll capture bookmarklet', copySmall:'Copy',
+      scrollTitle:'📜 Auto-scroll capture bookmarklet (full text)', scrollDesc:'Click it on the target page to auto-scroll to bottom and capture title + paragraphs. It then copies and (same-origin) writes back to this clipper.',
+      manualTip:'Manual: after unblocking, select text on the target page, copy it, come back and click "Read clipboard" to fill the preview.',
+      readBtn:'📋 Read clipboard', sendBtn:'🚀 Send to AI',
+      sec3Title:'Clip Preview', sec3Desc:'Captured text appears below and is editable. "Send to AI" acts per the mode below.',
+      previewLabel:'Preview', previewPh:'Captured text appears here, or type directly…',
+      modeLabel:'Send mode',
+      modeAuto:'Auto-send on check', modeDirect:'Copy then send',
+      modeHintAuto:'Auto-send: clicking "Send to AI" writes to clipboard and opens the AI hub, which reads it into the input box for you to confirm.',
+      modeHintDirect:'Copy then send: clicking "Send to AI" copies and opens the AI hub; paste manually (or tap the "Paste" button).',
+      copied:'✅ Copied', copyFailed:'Copy failed, press Ctrl+C',
+      readUnsupported:'Clipboard read unsupported (needs HTTPS)', readEmpty:'Clipboard is empty', readOk:'Read ',
+      sentToAi:'Copied & opened AI hub', addOk:'Added', addBad:'Enter a valid URL', openErr:'Cannot open that URL',
+      footer:'By Xizi Studio · runs locally, no server · ', aiLink:'Go to Xizi AI Hub'
+    }
+  };
+  function t(k){ return T[L][k] || k; }
+  function $(id){ return document.getElementById(id); }
+
+  // ============ 书签脚本 ============
+  // ① 强制复制（解除禁复制）
+  var UNBLOCK = "javascript:(function(){var s=document.createElement('style');s.textContent='*,*::before,*::after{-webkit-user-select:auto!important;user-select:auto!important;}';document.head.appendChild(s);document.oncopy=document.oncut=document.onpaste=document.oncontextmenu=document.onselectstart=null;var a=document.querySelectorAll('*');for(var i=0;i<a.length;i++){a[i].oncopy=a[i].oncut=a[i].onpaste=a[i].oncontextmenu=a[i].onselectstart=null;a[i].style.webkitUserSelect='auto';a[i].style.userSelect='auto';}alert('已解除禁止复制，现在可以选中并复制文字了');})();";
+
+  // ② 自动滚动采集：滚动到底部 + 抓取正文
+  var SCROLL = "javascript:(function(){function grab(){var t=document.title||'';var sel=document.querySelector('article,main,[role=main],.article,.content,.post,.entry,.markdown-body,#content');var root=sel||document.body;var ps=root.querySelectorAll('h1,h2,h3,p,li,blockquote,pre');var out=[];for(var i=0;i<ps.length;i++){var el=ps[i];var x=el.innerText||el.textContent||'';x=x.replace(/\\s+/g,' ').trim();if(x&&x.length>0&&out.indexOf(x)<0)out.push(x);}var txt=(t?'【标题】'+t+'\\n\\n':'')+out.join('\\n\\n');try{localStorage.setItem('xz_webclip_last',txt);}catch(e){}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){alert('采集完成：'+out.length+' 段，已复制到剪贴板');}).catch(function(){alert('采集完成：'+out.length+' 段，请手动复制');});}else{alert('采集完成：'+out.length+' 段，请手动复制');}}function scrollStep(){var y=window.scrollY;var h=document.body.scrollHeight;window.scrollBy(0,600);if(y+window.innerHeight>=h-20){grab();}else{setTimeout(scrollStep,120);}}var bar=document.createElement('div');bar.style.cssText='position:fixed;top:0;left:0;right:0;z-index:999999;background:rgba(0,0,0,.8);color:#fff;font:600 13px/1 system-ui;padding:8px 12px;text-align:center';bar.textContent='⏬ 正在自动滚动采集…（滚到底自动停止）';document.body.appendChild(bar);scrollStep();})();";
+
+  $('unblockCode').textContent = UNBLOCK;
+  $('scrollCode').textContent = SCROLL;
+
+  // ============ 状态与存储 ============
+  var STORE_KEY='xz_webclip_sites';
+  var MODE_KEY='xz_webclip_mode';
+  function getSites(){ try{ return JSON.parse(localStorage.getItem(STORE_KEY)||'[]'); }catch(e){ return []; } }
+  function setSites(s){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }catch(e){} }
+  function getMode(){ try{ return localStorage.getItem(MODE_KEY)||'auto'; }catch(e){ return 'auto'; } }
+  function setMode(m){ try{ localStorage.setItem(MODE_KEY, m); }catch(e){} }
+
+  function show(el,kind,msg){ el.textContent=msg; el.className='status '+kind; }
+
+  function fmtHost(u){
+    try{ return new URL(u).hostname; }catch(e){ return u; }
+  }
+  function favIcon(u){
+    try{ var h=new URL(u).hostname; return h.slice(0,1).toUpperCase(); }catch(e){ return '🌐'; }
+  }
+
+  // ============ 渲染网站列表 ============
+  function renderSites(){
+    var list=$('siteList'); list.innerHTML='';
+    var sites=getSites();
+    if(!sites.length){ list.innerHTML='<div class="empty-tip">'+t('empty')+'</div>'; return; }
+    sites.forEach(function(s,i){
+      var d=document.createElement('div');
+      d.className='site-item';
+      d.innerHTML='<div class="fav">'+favIcon(s)+'</div><div class="sinfo"><div class="sname">'+fmtHost(s)+'</div><div class="surl">'+esc(s)+'</div></div>'+
+        '<button class="sbtn go" data-act="open">打开</button><button class="sbtn del" data-act="del">✕</button>';
+      d.querySelector('[data-act=open]').onclick=function(ev){ ev.stopPropagation(); openSite(s); };
+      d.querySelector('[data-act=del]').onclick=function(ev){ ev.stopPropagation(); delSite(i); };
+      list.appendChild(d);
+    });
+  }
+  function openSite(u){
+    try{ window.open(u, '_blank', 'noopener'); }
+    catch(e){ show($('siteStatus'),'err',t('openErr')); }
+  }
+  function delSite(i){
+    var s=getSites(); s.splice(i,1); setSites(s); renderSites();
+  }
+  function addSite(){
+    var u=($('siteUrl').value||'').trim();
+    if(!u){ show($('siteStatus'),'err',t('addBad')); return; }
+    if(!/^https?:\/\//i.test(u)) u='https://'+u;
+    var s=getSites();
+    if(s.indexOf(u)<0){ s.push(u); setSites(s); }
+    $('siteUrl').value='';
+    renderSites();
+    show($('siteStatus'),'ok',t('addOk')+' · '+fmtHost(u));
+  }
+  function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  // ============ 剪贴板 ============
+  function legacyCopy(text,done){
+    var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta); if(done)done(ok);
+  }
+  function copyText(text,onOk){
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(function(){onOk(true);},function(){legacyCopy(text,onOk);}); }
+    else legacyCopy(text,onOk);
+  }
+  function readClip(cb){
+    if(navigator.clipboard&&navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(txt){ cb(txt||''); }).catch(function(){ show($('clipStatus'),'err',t('readUnsupported')); });
+    } else { show($('clipStatus'),'err',t('readUnsupported')); }
+  }
+
+  // ============ 发送到 AI ============
+  function sendToAi(){
+    var txt=($('clipPreview').innerText||'').trim();
+    if(!txt){ show($('clipStatus'),'err',t('readEmpty')); return; }
+    var mode=getMode();
+    // 写入剪贴板 + 同步到 localStorage 中转，供 AI 站读取
+    copyText(txt,function(ok){
+      try{ localStorage.setItem('xz_ai_pending', txt); }catch(e){}
+      // 打开 AI 中枢
+      var url='ds-api.html';
+      window.open(url, '_blank', 'noopener');
+      show($('clipStatus'),'ok',t('sentToAi')+(mode==='auto'?' · '+t('modeAuto'):' · '+t('modeDirect')));
+    });
+  }
+
+  // ============ 事件绑定 ============
+  $('addBtn').addEventListener('click',addSite);
+  $('siteUrl').addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); addSite(); } });
+  $('readBtn').addEventListener('click',function(){
+    readClip(function(txt){
+      if(!txt){ show($('clipStatus'),'err',t('readEmpty')); return; }
+      $('clipPreview').innerText=txt;
+      updateCount();
+      show($('clipStatus'),'ok',t('readOk')+txt.length+' 字');
+    });
+  });
+  $('sendBtn').addEventListener('click',sendToAi);
+  $('clipPreview').addEventListener('input',updateCount);
+  function updateCount(){ $('clipCount').textContent=($('clipPreview').innerText||'').length+' 字'; }
+
+  // 模式切换
+  var modeSeg=$('modeSeg');
+  modeSeg.addEventListener('click',function(e){
+    var b=e.target.closest('button'); if(!b) return;
+    var m=b.getAttribute('data-mode'); setMode(m);
+    modeSeg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b);});
+    $('modeHint').textContent = m==='auto' ? t('modeHintAuto') : t('modeHintDirect');
+  });
+
+  // 复制书签代码
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var target=$(btn.getAttribute('data-copy'));
+      copyText(target?target.textContent:'',function(ok){
+        var old=btn.textContent; btn.textContent='✓ '+(ok?t('copied'):t('copyFailed'));
+        setTimeout(function(){btn.textContent=old;},1500);
+      });
+    });
+  });
+
+  // ============ 语言 ============
+  function applyLang(){
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var k=el.getAttribute('data-i18n'); if(T[L][k]!==undefined) el.textContent=T[L][k];
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function(el){
+      var k=el.getAttribute('data-i18n-ph'); if(T[L][k]!==undefined) el.setAttribute('data-placeholder',T[L][k]);
+    });
+    $('langBtn').textContent=(L==='zh')?'EN':'中';
+    var m=getMode(); $('modeHint').textContent = m==='auto'?t('modeHintAuto'):t('modeHintDirect');
+    // 更新 placeholder
+    var pp=$('clipPreview'); if(!pp.innerText) pp.setAttribute('data-ph',t('previewPh'));
+    try{ localStorage.setItem('webclip-lang',L); }catch(e){}
+  }
+  $('langBtn').addEventListener('click',function(){ L=(L==='zh')?'en':'zh'; applyLang(); });
+
+  // ============ 监听其它标签页写入的采集结果 ============
+  window.addEventListener('storage',function(e){
+    if(e.key==='xz_webclip_last' && e.newValue){
+      $('clipPreview').innerText=e.newValue; updateCount();
+      show($('clipStatus'),'ok',t('readOk')+e.newValue.length+' 字');
+    }
+  });
+  // 启动时若已有跨标签页写入的采集结果，自动载入
+  function loadPendingClip(){
+    try{ var v=localStorage.getItem('xz_webclip_last'); if(v){ $('clipPreview').innerText=v; updateCount(); } }catch(e){}
+  }
+
+  // ============ 初始化 ============
+  (function init(){
+    try{ var l=localStorage.getItem('webclip-lang'); if(l==='en'||l==='zh') L=l; }catch(e){}
+    var m=getMode();
+    modeSeg.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x.getAttribute('data-mode')===m);});
+    renderSites(); updateCount(); loadPendingClip(); applyLang();
+  })();
+})();
+</script>
+</body>
+</html>
