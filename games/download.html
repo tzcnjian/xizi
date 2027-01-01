@@ -55,10 +55,21 @@ h1 .tag{font-size:11px;color:var(--gold-deep);border:1px solid var(--line);borde
     <button class="dl-btn" id="dlClip" type="button">下载</button>
   </div>
 
+  <div class="dl-item">
+    <div class="dl-ico">🧲</div>
+    <div class="dl-info">
+      <h3>网页采集器 · 绑定网站复制</h3>
+      <p>检测已打开网站、强制复制模式、自动滚动采集，勾选后一键发送到 Xizi AI 对话框。</p>
+      <div class="dl-meta">网页版 · 即开即用 · v0.1.0</div>
+    </div>
+    <button class="dl-btn" id="dlWebclip" type="button">打开</button>
+  </div>
+
   <div class="note">
     <b>说明：</b>桌面版为 Electron 打包的独立应用，双击 <b>.exe</b> 即可运行，无需安装、无需联网配置。
     首次运行 Windows SmartScreen 可能提示，点「更多信息 → 仍要运行」即可。
     网页版无需下载，直接使用：<a href="ds-api.html" style="color:var(--accent)">Xizi AI</a> ·
+    <a href="web-clip.html" style="color:var(--accent)">网页采集器</a> ·
     <a href="clip-copy.html" style="color:var(--accent)">强制复制</a> ·
     <a href="video-converter.html" style="color:var(--accent)">无码转换器</a>。
   </div>
@@ -74,6 +85,7 @@ h1 .tag{font-size:11px;color:var(--gold-deep);border:1px solid var(--line);borde
   }
   document.getElementById('dlAi').addEventListener('click', function(){ hint('Xizi AI 多模型中枢'); });
   document.getElementById('dlClip').addEventListener('click', function(){ hint('强制复制 · 自动粘贴'); });
+  document.getElementById('dlWebclip').addEventListener('click', function(){ window.open('web-clip.html','_blank','noopener'); });
 })();
 </script>
 </body>
