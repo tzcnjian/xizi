@@ -58,11 +58,11 @@ h1 .tag{font-size:11px;color:var(--gold-deep);border:1px solid var(--line);borde
   <div class="dl-item">
     <div class="dl-ico">🧲</div>
     <div class="dl-info">
-      <h3>网页采集器 · 绑定网站复制</h3>
-      <p>检测已打开网站、强制复制模式、自动滚动采集，勾选后一键发送到 Xizi AI 对话框。</p>
-      <div class="dl-meta">网页版 · 即开即用 · v0.1.0</div>
+      <h3>网页采集器 · 完整桌面版</h3>
+      <p>内置浏览器检测已打开网站、强制复制、自动滚动采集、手动选择复制，勾选一键发送到 Xizi AI。支持「勾选后自动发送」和「复制后直接发送」两种模式。</p>
+      <div class="dl-meta">Windows x64 · 约 180 MB · v1.0.0</div>
     </div>
-    <button class="dl-btn" id="dlWebclip" type="button">打开</button>
+    <button class="dl-btn" id="dlWebclip" type="button">下载</button>
   </div>
 
   <div class="note">
@@ -74,7 +74,7 @@ h1 .tag{font-size:11px;color:var(--gold-deep);border:1px solid var(--line);borde
     <a href="video-converter.html" style="color:var(--accent)">无码转换器</a>。
   </div>
 
-  <a class="back" href="index.html">← 返回项目总站</a>
+  <a class="back" href="javascript:void(0)" id="backBtn">← 返回项目总站</a>
 </div>
 
 <script>
@@ -85,7 +85,28 @@ h1 .tag{font-size:11px;color:var(--gold-deep);border:1px solid var(--line);borde
   }
   document.getElementById('dlAi').addEventListener('click', function(){ hint('Xizi AI 多模型中枢'); });
   document.getElementById('dlClip').addEventListener('click', function(){ hint('强制复制 · 自动粘贴'); });
-  document.getElementById('dlWebclip').addEventListener('click', function(){ window.open('web-clip.html','_blank','noopener'); });
+  // 网页采集器桌面版：直接下载 GitHub Release 的 exe 压缩包
+  document.getElementById('dlWebclip').addEventListener('click', function(){
+    window.open('https://github.com/tzcnjian/all/releases/download/v1.0.0-webclip/Xizi-WebClip-v1.0.0-win64.zip', '_blank', 'noopener');
+  });
+
+  // 返回按钮：智能判断来源，避免相对路径 404
+  document.getElementById('backBtn').addEventListener('click', function(){
+    // 1. 若从主站 window.open 打开（路径含 /games/），返回主站首页 xizi.me
+    // 2. 否则（总站 all.xizi.me 根目录直接打开），返回总站首页
+    var host = location.hostname;
+    if (location.pathname.indexOf('/games/') !== -1) {
+      // 从主站打开 → 回 xizi.me 首页
+      location.href = 'https://xizi.me/';
+    } else if (window.opener && window.opener.location) {
+      // 有打开来源 → 回来源页
+      try { window.close(); } catch(e) { location.href = 'index.html'; }
+    } else if (host.indexOf('all.xizi.me') !== -1) {
+      location.href = 'index.html';
+    } else {
+      location.href = 'https://all.xizi.me/';
+    }
+  });
 })();
 </script>
 </body>
