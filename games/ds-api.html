@@ -15,7 +15,7 @@
   --blue:#5b93e8; --violet:#8b7cf6; --cyan:#4dd0c9; --red:#f06a6a; --green:#43c98a; --amber:#e8b34d;
   --user-bg:linear-gradient(135deg,#2f62ad,#20437c);
   --shadow:0 24px 60px -24px rgba(0,0,0,.75);
-  --r:16px; --r-sm:10px;
+  --r:20px; --r-sm:12px; --r-md:14px;
   --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
   --mono:"SF Mono","JetBrains Mono","Cascadia Mono",Consolas,monospace;
 }
@@ -78,6 +78,14 @@ button{font-family:inherit}
 .ibtn .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px;vertical-align:1px}
 .ibtn .dot.off{background:var(--dim)}
 
+/* 顶栏「当前模型」胶囊：清晰展示当前供应商 Logo + 模型名 */
+.model-pill{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink);border:1px solid rgba(224,184,120,.4);border-radius:999px;padding:5px 10px 5px 6px;white-space:nowrap;cursor:pointer;transition:.15s;flex-shrink:0;background:var(--gold-dim);font-weight:600}
+.model-pill:hover{border-color:var(--gold);background:rgba(224,184,120,.22)}
+.model-pill .mp-logo{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--panel3);overflow:hidden;flex-shrink:0}
+.model-pill .mp-logo svg{width:14px;height:14px}
+.model-pill .mp-name{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.model-pill .mp-chev{font-size:9px;color:var(--gold-deep);opacity:.7}
+
 /* ================= 配置面板（抽屉式） ================= */
 .overlay{position:fixed;inset:0;background:rgba(5,8,14,.5);backdrop-filter:blur(2px);z-index:90;display:none}
 .overlay.show{display:block}
@@ -87,13 +95,13 @@ button{font-family:inherit}
 .cfg .cfg-head h3{font-size:16px;display:flex;align-items:center;gap:8px}
 .cfg .cfg-close{border:none;background:var(--panel2);color:var(--sub);width:32px;height:32px;border-radius:9px;cursor:pointer;font-size:16px}
 .cfg .cfg-close:hover{color:var(--ink);background:var(--panel3)}
-.cfg .cfg-body{flex:1;overflow-y:auto;min-height:0}
+.cfg .cfg-body{flex:1;overflow-y:auto;min-height:0;padding-right:2px}
 .cfg .ptabs{display:flex;gap:5px;margin-bottom:14px;flex-wrap:wrap;flex-shrink:0}
-.cfg .ptab{font-size:12px;border:1px solid var(--line);background:var(--panel2);color:var(--sub);border-radius:8px;padding:5px 10px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:5px}
+.cfg .ptab{font-size:12px;border:1px solid var(--line);background:var(--panel2);color:var(--sub);border-radius:10px;padding:6px 11px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:5px}
 .cfg .ptab svg{width:14px;height:14px}
 .cfg .ptab.on{color:var(--blue);border-color:var(--blue);background:rgba(91,147,232,.1)}
 .cfg label{display:block;font-size:11.5px;color:var(--sub);margin:12px 0 5px}
-.cfg input[type=password],.cfg input[type=text],.cfg select,.cfg textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--ink);font-size:13.5px;font-family:inherit}
+.cfg input[type=password],.cfg input[type=text],.cfg select,.cfg textarea{width:100%;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--ink);font-size:13.5px;font-family:inherit}
 .cfg input:focus,.cfg select:focus,.cfg textarea:focus{outline:none;border-color:var(--blue)}
 .cfg .field-hint{display:block;font-size:10.5px;color:var(--dim);margin:4px 0 0;line-height:1.55}
 .cfg .field-hint b{color:var(--gold-deep);font-weight:600}
@@ -130,11 +138,11 @@ button{font-family:inherit}
 .msg.ai .avatar{background:var(--panel2);border:1px solid var(--line);color:var(--gold)}
 .msg.ai .avatar svg{width:20px;height:20px}
 .msg .wrap{max-width:82%;min-width:0}
-.msg .bubble{padding:11px 14px;border-radius:14px;font-size:14px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
+.msg .bubble{padding:12px 15px;border-radius:18px;font-size:14px;line-height:1.75;white-space:pre-wrap;word-break:break-word}
 .msg.user{flex-direction:row-reverse}
 .msg.user .wrap{display:flex;flex-direction:column;align-items:flex-end}
-.msg.user .bubble{background:var(--user-bg);color:#fff;border-bottom-right-radius:4px}
-.msg.ai .bubble{background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg.user .bubble{background:var(--user-bg);color:#fff;border-bottom-right-radius:6px}
+.msg.ai .bubble{background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:6px}
 .msg.ai .bubble.err{color:var(--red);background:rgba(240,106,106,.08);border:1px solid rgba(240,106,106,.2)}
 .msg .bubble img{max-width:100%;max-height:240px;border-radius:10px;display:block;margin:8px 0;border:1px solid var(--line)}
 .msg .bubble code{background:var(--panel3);padding:1px 5px;border-radius:4px;font-family:var(--mono);font-size:12.5px}
@@ -188,10 +196,10 @@ button{font-family:inherit}
 .ctx-pill:hover{color:var(--ink);border-color:var(--line2)}
 .ctx-pill.warn{color:var(--amber);border-color:rgba(232,179,77,.4);background:rgba(232,179,77,.08)}
 .ctx-pill.danger{color:var(--red);border-color:rgba(240,106,106,.4);background:rgba(240,106,106,.08)}
-.composer .inputbox{display:flex;gap:10px;align-items:flex-end;background:var(--panel2);border:1px solid var(--line);border-radius:15px;padding:8px 8px 8px 14px;transition:.15s}
+.composer .inputbox{display:flex;gap:10px;align-items:flex-end;background:var(--panel2);border:1px solid var(--line);border-radius:22px;padding:9px 9px 9px 16px;transition:.15s}
 .composer .inputbox:focus-within{border-color:var(--blue);box-shadow:0 0 0 3px rgba(91,147,232,.1)}
 .composer textarea{flex:1;resize:none;border:none;background:transparent;color:var(--ink);padding:6px 0;font-size:14px;font-family:inherit;line-height:1.6;min-height:24px;max-height:150px;outline:none}
-.composer .send-btn{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border:none;border-radius:12px;padding:10px 20px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s;flex-shrink:0;height:42px}
+.composer .send-btn{background:linear-gradient(135deg,var(--blue),var(--violet));color:#fff;border:none;border-radius:16px;padding:10px 20px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s;flex-shrink:0;height:42px}
 .composer .send-btn:hover{filter:brightness(1.1)}
 .composer .send-btn:disabled{opacity:.5;cursor:not-allowed;background:var(--panel3)}
 .composer .bottom-row{display:flex;align-items:center;gap:10px;margin-top:7px;font-size:10.5px;color:var(--dim)}
@@ -254,6 +262,7 @@ button{font-family:inherit}
   .msg .wrap{max-width:90%}
   .topbar .title{max-width:120px}
   .pchip span.txt{display:none}
+  .model-pill .mp-name{max-width:70px}
   .cfg{width:100vw;max-width:100vw}
 }
 </style>
@@ -279,6 +288,7 @@ button{font-family:inherit}
       <button class="menu-btn" id="menuBtn" type="button" aria-label="菜单">☰</button>
       <div class="title" id="convTitle">新对话</div>
       <div class="provider-bar" id="providerBar"></div>
+      <button class="model-pill" id="modelPill" type="button" title="当前模型 · 点击切换"><span class="mp-logo" id="modelPillLogo"></span><span class="mp-name" id="modelPillName">—</span><span class="mp-chev">▾</span></button>
       <div class="spacer"></div>
       <button class="ibtn primary" id="keyChip" type="button"><span class="dot off"></span><span id="keyChipTxt">未配置 Key</span></button>
       <button class="ibtn" id="langBtn" type="button">EN</button>
@@ -293,9 +303,12 @@ button{font-family:inherit}
         <div class="toolrow">
           <button class="ibtn" id="fileBtn" type="button">📎 文件</button>
           <input type="file" id="fileInput" style="display:none" multiple accept="image/*,.txt,.md,.json,.js,.ts,.py,.c,.cpp,.java,.go,.rs,.html,.css,.csv,.pdf,.log,.doc,.docx,.xls,.xlsx,.ppt,.pptx">
+          <button class="ibtn" id="pasteBtn" type="button" title="读取剪贴板并填入输入框">📋 粘贴</button>
           <select class="model-select" id="quickModel"></select>
           <span class="ctx-pill" id="ctxPill" title="点击查看上下文详情">📏 上下文 —</span>
           <div class="spacer"></div>
+          <button class="ibtn" id="exportBtn" type="button" title="导出当前对话为文本">📤 导出</button>
+          <button class="ibtn" id="clearBtn" type="button" title="清空当前对话">🗑 清空</button>
         </div>
         <div class="inputbox">
           <textarea id="input" rows="1" placeholder="输入消息，Enter 发送，Shift+Enter 换行"></textarea>
@@ -355,6 +368,8 @@ button{font-family:inherit}
     qwen: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#615CED"/><path d="M8 8.5h3.5c1 0 1.8.8 1.8 1.8 0 1.2-1 2.2-2.2 2.2H8V8.5zM16 15.5h-8" stroke="#fff" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>',
     zhipu: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5l7.5 4.3v8.4L12 21.5l-7.5-4.3V6.8L12 2.5z" fill="#3859FF"/><path d="M12 6.5l4 2.3v4.6l-4 2.3-4-2.3V8.8l4-2.3z" fill="#fff"/></svg>',
     kimi: '<svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="5" fill="#0b0b0b" stroke="#e8e8e8" stroke-width="1"/><path d="M7.5 7.5h4l2.5 4.5 2.5-4.5h.5l-4 9h-1l-4-9h.5z" fill="#e8e8e8"/></svg>',
+    doubao: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#3d7eff"/><path d="M8.5 9.5c0-1.1.9-2 2-2h3c1.1 0 2 .9 2 2v5c0 1.1-.9 2-2 2h-3c-1.1 0-2-.9-2-2v-5z" fill="#fff"/></svg>',
+    minimax: '<svg viewBox="0 0 24 24" fill="none"><path d="M12 2.5l8 4.5v9l-8 4.5-8-4.5V7l8-4.5z" fill="#7c5cff"/><path d="M8 12l4-6 4 6-4 6-4-6z" fill="#fff"/></svg>',
     custom: '<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.5" fill="#8b94a7"/><path d="M9 12h6M12 9v6" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>'
   };
 
@@ -368,13 +383,14 @@ button{font-family:inherit}
       ctx:64000, // 默认上下文窗口
       models:[
         {v:'deepseek-chat', n:'DeepSeek-V3', tag:'对话 · 快', badge:'fast', strength:82, ctx:64000, note:'通用对话模型 V3，速度快、性价比极高，日常问答/写作/翻译首选。', vision:false},
-        {v:'deepseek-reasoner', n:'DeepSeek-R1', tag:'推理 · 深度', badge:'reason', strength:94, ctx:64000, note:'深度推理模型 R1，先思考再回答，数学/代码/逻辑强，回复较慢。', vision:false}
+        {v:'deepseek-reasoner', n:'DeepSeek-R1', tag:'推理 · 深度', badge:'reason', strength:94, ctx:64000, note:'深度推理模型 R1，先思考再回答，数学/代码/逻辑强，回复较慢。', vision:false},
+        {v:'deepseek-v3.2', n:'DeepSeek-V3.2', tag:'新一代 · 旗舰', badge:'fast', strength:88, ctx:128000, note:'新一代 V3 模型，综合能力更强、上下文更长，兼顾速度与质量。', vision:false}
       ],
       vision:false, reasonerNoParams:['deepseek-reasoner'],
       desc:'官方直连 · CORS 开放 · 高性价比',
       keyUrl:'https://platform.deepseek.com/api_keys',
       guide:'在 platform.deepseek.com 注册 →「API Keys」→ 创建 Key（sk- 开头）。新用户通常有免费额度，国内直连稳定。',
-      modelNote:'DeepSeek-V3 日常对话；DeepSeek-R1 深度推理。两者均暂不支持图片。'
+      modelNote:'DeepSeek-V3 日常对话；DeepSeek-R1 深度推理；V3.2 新一代旗舰。均暂不支持图片。'
     },
     openai: {
       name:'OpenAI', color:'#10a37f', defaultEndpoint:'https://api.openai.com/v1',
@@ -396,13 +412,14 @@ button{font-family:inherit}
       models:[
         {v:'qwen-plus', n:'Qwen-Plus', tag:'对话', badge:'fast', strength:78, ctx:131072, note:'均衡型对话模型，性价比高。', vision:false},
         {v:'qwen-max', n:'Qwen-Max', tag:'旗舰', badge:'', strength:90, ctx:32768, note:'能力最强的旗舰模型，复杂任务。', vision:false},
+        {v:'qwen3-32b', n:'Qwen3-32B', tag:'新一代 · 开源', badge:'', strength:86, ctx:131072, note:'Qwen3 系列 32B，开源能力强、支持思考模式。', vision:false},
         {v:'qwen-vl-plus', n:'Qwen-VL-Plus', tag:'视觉', badge:'vision', strength:80, ctx:8000, note:'多模态视觉模型，支持图片识别。', vision:true}
       ],
       vision:true, reasonerNoParams:[],
       desc:'阿里通义 · OpenAI 兼容模式',
       keyUrl:'https://bailian.console.aliyun.com/',
       guide:'在阿里云百炼平台开通「模型服务」并创建 API-KEY。国内直连稳定，中文效果好。',
-      modelNote:'Qwen-Plus 均衡、Qwen-Max 最强、Qwen-VL-Plus 看图。'
+      modelNote:'Qwen-Plus 均衡、Qwen-Max 最强、Qwen3-32B 新一代、Qwen-VL-Plus 看图。'
     },
     zhipu: {
       name:'智谱 GLM', color:'#3859FF', defaultEndpoint:'https://open.bigmodel.cn/api/paas/v4',
@@ -410,13 +427,16 @@ button{font-family:inherit}
       models:[
         {v:'glm-4-plus', n:'GLM-4-Plus', tag:'对话', badge:'', strength:85, ctx:128000, note:'新一代 GLM-4 系列，综合均衡。', vision:false},
         {v:'glm-4-air', n:'GLM-4-Air', tag:'快 · 免费', badge:'fast', strength:70, ctx:128000, note:'轻量快速，有免费额度。', vision:false},
+        {v:'glm-4.5', n:'GLM-4.5', tag:'旗舰', badge:'', strength:91, ctx:128000, note:'GLM-4.5 旗舰，推理与长文更强。', vision:false},
+        {v:'glm-4.5-air', n:'GLM-4.5-Air', tag:'快 · 免费', badge:'fast', strength:78, ctx:128000, note:'4.5 轻量版，快速且免费额度高。', vision:false},
+        {v:'glm-4.6', n:'GLM-4.6', tag:'最新 · 旗舰', badge:'reason', strength:95, ctx:200000, note:'最新 GLM-4.6，多模态与深度推理，能力最强。', vision:true},
         {v:'glm-4v-plus', n:'GLM-4V-Plus', tag:'视觉', badge:'vision', strength:80, ctx:8000, note:'多模态视觉模型。', vision:true}
       ],
       vision:true, reasonerNoParams:[],
       desc:'智谱清言 · 兼容接口',
       keyUrl:'https://open.bigmodel.cn/usercenter/apikeys',
-      guide:'在 open.bigmodel.cn 控制台创建 API Key。GLM-4-Air 有免费额度。',
-      modelNote:'GLM-4-Plus 均衡、4-Air 免费快、4V-Plus 看图。'
+      guide:'在 open.bigmodel.cn 控制台创建 API Key。GLM-4-Air / 4.5-Air 有免费额度。',
+      modelNote:'GLM-4-Plus 均衡、4.5/4.6 旗舰、4-Air/4.5-Air 免费快、4V-Plus 看图。'
     },
     kimi: {
       name:'Kimi', color:'#f5a623', defaultEndpoint:'https://api.moonshot.cn/v1',
@@ -424,13 +444,41 @@ button{font-family:inherit}
       models:[
         {v:'moonshot-v1-8k', n:'Moonshot-8K', tag:'短文本', badge:'fast', strength:65, ctx:8192, note:'8K 上下文，短对话。', vision:false},
         {v:'moonshot-v1-32k', n:'Moonshot-32K', tag:'中文本', badge:'', strength:75, ctx:32768, note:'32K 上下文，日常推荐。', vision:false},
-        {v:'moonshot-v1-128k', n:'Moonshot-128K', tag:'长文本', badge:'', strength:82, ctx:131072, note:'128K 超长上下文。', vision:false}
+        {v:'moonshot-v1-128k', n:'Moonshot-128K', tag:'长文本', badge:'', strength:82, ctx:131072, note:'128K 超长上下文。', vision:false},
+        {v:'kimi-k2-0711-preview', n:'Kimi-K2', tag:'新一代 · 推理', badge:'reason', strength:92, ctx:131072, note:'Kimi K2 新一代，推理与 Agent 能力强。', vision:false}
       ],
       vision:false, reasonerNoParams:[],
       desc:'月之暗面 Kimi',
       keyUrl:'https://platform.moonshot.cn/console/api-keys',
       guide:'在 Moonshot 平台控制台创建 API Key。擅长长文本与中文。',
-      modelNote:'数字代表上下文长度（8k/32k/128k）。'
+      modelNote:'数字代表上下文长度（8k/32k/128k），K2 为新一代推理模型。'
+    },
+    doubao: {
+      name:'豆包', color:'#3d7eff', defaultEndpoint:'https://ark.cn-beijing.volces.com/api/v3',
+      ctx:32768,
+      models:[
+        {v:'doubao-pro-32k', n:'豆包 Pro-32K', tag:'对话', badge:'', strength:80, ctx:32768, note:'豆包主力对话模型，中文效果好。', vision:false},
+        {v:'doubao-lite-32k', n:'豆包 Lite-32K', tag:'快 · 便宜', badge:'fast', strength:65, ctx:32768, note:'轻量快速，成本低。', vision:false},
+        {v:'doubao-1-5-pro-32k', n:'豆包 1.5-Pro', tag:'旗舰', badge:'', strength:90, ctx:32768, note:'豆包 1.5 旗舰，综合能力强。', vision:false}
+      ],
+      vision:false, reasonerNoParams:[],
+      desc:'字节跳动 · 火山方舟',
+      keyUrl:'https://console.volcengine.com/ark',
+      guide:'在火山方舟（console.volcengine.com/ark）开通模型并创建 API Key（需使用推理接入点 ID 作为模型名）。',
+      modelNote:'豆包需用「接入点 ID」作模型名，注意在方舟控制台创建接入点。'
+    },
+    minimax: {
+      name:'MiniMax', color:'#7c5cff', defaultEndpoint:'https://api.minimax.chat/v1',
+      ctx:245760,
+      models:[
+        {v:'abab6.5s-chat', n:'ABAB 6.5s', tag:'对话 · 快', badge:'fast', strength:75, ctx:245760, note:'快速对话模型，性价比高。', vision:false},
+        {v:'MiniMax-Text-01', n:'MiniMax-Text-01', tag:'长文 · 旗舰', badge:'', strength:88, ctx:1000000, note:'百万级上下文，长文处理强。', vision:false}
+      ],
+      vision:false, reasonerNoParams:[],
+      desc:'MiniMax · OpenAI 兼容',
+      keyUrl:'https://platform.minimaxi.com',
+      guide:'在 MiniMax 开放平台（platform.minimaxi.com）创建 API Key。Text-01 支持百万 token 上下文。',
+      modelNote:'ABAB 6.5s 快、Text-01 长文旗舰（百万上下文）。'
     },
     custom: {
       name:'自定义', color:'#8b94a7', defaultEndpoint:'',
@@ -510,6 +558,15 @@ button{font-family:inherit}
    * AI 更新日志（从 0.0.x 开始，不破 1）
    * ============================================================ */
   var AI_LOG = [
+    {v:'0.5.0', date:'2027.01.01', title:'模型扩充 + 采集联动 + 实用功能',
+      items:[
+        '新增多个模型：DeepSeek-V3.2、Qwen3-32B、GLM-4.5 / 4.6、Kimi-K2。',
+        '新增豆包（火山方舟）、MiniMax（百万上下文）两家供应商。',
+        '顶栏新增「当前模型」胶囊：实时显示 Logo + 模型名，点击切换。',
+        '新增「📋 粘贴」：一键读取剪贴板填入输入框。',
+        '新增「📤 导出对话」「🗑 清空对话」实用功能。',
+        '联动「网页采集器」：自动接收采集内容填入输入框。'
+      ]},
     {v:'0.4.0', date:'2027.01.01', title:'全新 UI + 完整大修',
       items:[
         '全新深色 UI：官方品牌 Logo、卡片化布局、抽屉式设置面板、平滑动效。',
@@ -658,6 +715,16 @@ button{font-family:inherit}
       var o=document.createElement('option'); o.value=m.v; o.textContent=m.n; sel.appendChild(o);
     });
     sel.value=c.model||p.models[0].v;
+    updateModelPill();
+  }
+  // 顶栏「当前模型」胶囊：清晰显示当前供应商 Logo + 模型名
+  function updateModelPill(){
+    var p=PROVIDERS[state.provider];
+    var m=curModel();
+    var logo=$('modelPillLogo'); var name=$('modelPillName');
+    logo.innerHTML=providerLogo(state.provider);
+    name.textContent=m.n;
+    name.title=p.name+' · '+m.n;
   }
 
   /* ============================================================
@@ -724,6 +791,42 @@ button{font-family:inherit}
     renderConvList(); renderMessages();
     $('convTitle').textContent=t('defaultConv');
     closeSidebar(); $('input').focus();
+  }
+  // 导出当前对话为 Markdown 文本
+  function exportConv(){
+    var conv=activeConv();
+    if(!conv.history.length){ alert('当前对话为空，无可导出内容'); return; }
+    var p=PROVIDERS[state.provider];
+    var lines=['# '+(conv.title||t('defaultConv')),'','> 导出于 '+new Date().toLocaleString('zh-CN')+' · '+p.name,''];
+    conv.history.forEach(function(m){
+      if(m.role==='system') return;
+      var who=m.role==='user'?'🧑 我':'🤖 '+p.name;
+      lines.push('## '+who);
+      lines.push('');
+      lines.push(renderPlain(m)||'(空)');
+      lines.push('');
+    });
+    var text=lines.join('\n');
+    forceCopy(text, null);
+    // 同时触发下载
+    try{
+      var blob=new Blob([text],{type:'text/markdown;charset=utf-8'});
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+      a.download=(conv.title||'chat').replace(/[\\/:*?"<>|]/g,'_')+'.md';
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    }catch(e){}
+    alert('对话已导出：已复制到剪贴板，并尝试下载 .md 文件');
+  }
+  // 清空当前对话（保留对话窗口，仅清历史）
+  function clearConv(){
+    var conv=activeConv();
+    if(!conv.history.length){ return; }
+    if(!confirm('确定清空当前对话的全部消息？此操作不可撤销。')) return;
+    conv.history=[]; conv.title=t('defaultConv');
+    persistConversations(); renderMessages(); renderConvList();
+    $('convTitle').textContent=t('defaultConv');
+    updateCtxPill();
   }
 
   /* ============================================================
@@ -1108,7 +1211,7 @@ button{font-family:inherit}
     $('searchInput').placeholder=t('searchPh');
     $('footInfo').innerHTML='DeepSeek first · OpenAI compatible<br>No login · BYOK · Local data<br><a href="javascript:;" id="logLink2">📋 '+t('logTitle')+'</a>';
     $('logLink2').onclick=openLog;
-    refreshKeyChip(); renderProviderBar(); renderProviderTabs(); renderCfgBody(); renderConvList(); renderMessages(); updateCtxPill();
+    refreshKeyChip(); renderProviderBar(); renderProviderTabs(); renderCfgBody(); renderConvList(); renderMessages(); refreshModelSelect(); updateCtxPill();
     var c=store.get(); c.lang=L; store.set(c);
   }
 
@@ -1181,6 +1284,7 @@ button{font-family:inherit}
   $('sidebarMask').addEventListener('click',closeSidebar);
   $('cfgBtn').addEventListener('click',openCfg);
   $('keyChip').addEventListener('click',openCfg);
+  $('modelPill').addEventListener('click',openCfg);
   $('cfgClose').addEventListener('click',closeCfg);
   $('cfgOverlay').addEventListener('click',closeCfg);
   $('logLink').addEventListener('click',openLog);
@@ -1200,7 +1304,20 @@ button{font-family:inherit}
   $('langBtn').addEventListener('click',function(){ setLang(L==='zh'?'en':'zh'); });
   $('fileBtn').addEventListener('click',function(){ $('fileInput').click(); });
   $('fileInput').addEventListener('change',function(){ handleFiles($('fileInput').files); });
+  // 从剪贴板读取并填入输入框（内容采集入口）
+  $('pasteBtn').addEventListener('click',function(){
+    if(navigator.clipboard && navigator.clipboard.readText){
+      navigator.clipboard.readText().then(function(txt){
+        if(!txt){ alert('剪贴板为空'); return; }
+        $('input').value += ($('input').value?'\n':'')+txt;
+        var ie=$('input'); ie.style.height='auto'; ie.style.height=Math.min(ie.scrollHeight,150)+'px';
+        updateChars(); ie.focus();
+      }).catch(function(){ alert('读取剪贴板失败，请允许剪贴板权限，或手动 Ctrl+V'); });
+    } else { alert('当前浏览器不支持自动读取剪贴板，请手动 Ctrl+V'); }
+  });
   $('sendBtn').addEventListener('click',send);
+  $('exportBtn').addEventListener('click',exportConv);
+  $('clearBtn').addEventListener('click',clearConv);
   $('input').addEventListener('keydown',function(e){ if(e.key==='Enter'&&!e.shiftKey){ e.preventDefault(); send(); } });
   $('input').addEventListener('input',function(){ this.style.height='auto'; this.style.height=Math.min(this.scrollHeight,150)+'px'; updateChars(); });
   $('quickModel').addEventListener('change',function(){ saveCfgStore({model:this.value}); updateCtxPill(); });
@@ -1225,8 +1342,26 @@ button{font-family:inherit}
     if(e.key==='Escape'){ closeCfg(); closeSidebar(); closeLog(); }
   });
 
+  // 网页采集器联动：监听跨标签页写入的待发送内容，自动填入输入框
+  window.addEventListener('storage',function(e){
+    if(e.key==='xz_ai_pending' && e.newValue){
+      $('input').value += ($('input').value?'\n':'')+e.newValue;
+      var ie=$('input'); ie.style.height='auto'; ie.style.height=Math.min(ie.scrollHeight,150)+'px';
+      updateChars(); ie.focus();
+      try{ localStorage.removeItem('xz_ai_pending'); }catch(err){}
+    }
+  });
+  // 启动时读取是否有待发送内容（同标签页/刷新场景）
+  function loadPending(){
+    try{
+      var v=localStorage.getItem('xz_ai_pending');
+      if(v){ $('input').value=v; var ie=$('input'); ie.style.height='auto'; ie.style.height=Math.min(ie.scrollHeight,150)+'px'; updateChars(); localStorage.removeItem('xz_ai_pending'); }
+    }catch(e){}
+  }
+
   init();
   initGuide();
+  loadPending();
 })();
 </script>
 </body>
