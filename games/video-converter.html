@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>无码解析转换器 · 视频参数解析与转换</title>
+<meta name="description" content="纯前端视频参数解析与转换工具：分辨率、帧率、码率、时长、编码解析，MediaRecorder 录制导出 WebM、截取当前帧。西子工作室出品。">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{
+  --bg:#f6f3ec; --bg2:#efe9dd; --card:#ffffff; --card2:#faf7f0;
+  --ink:#2c2418; --sub:#8a7d68; --gold:#b99355; --gold-deep:#9a7438;
+  --accent:#3f7dd6; --accent2:#2f62ad; --red:#d9534f; --green:#3f9d6d; --orange:#c98a2e;
+  --line:rgba(185,147,85,.28); --line-soft:rgba(44,36,24,.08);
+  --shadow:0 10px 30px -12px rgba(80,60,30,.18);
+  --shadow-sm:0 4px 14px -6px rgba(80,60,30,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14171d; --bg2:#0e1116; --card:#1b1f27; --card2:#202530;
+    --ink:#e7edf4; --sub:#8a94a3; --gold:#d3ad6d; --gold-deep:#e6c488;
+    --accent:#5b93e8; --accent2:#7aa7ee;
+    --line:rgba(211,173,109,.22); --line-soft:rgba(255,255,255,.07);
+    --shadow:0 12px 34px -14px rgba(0,0,0,.6);
+    --shadow-sm:0 4px 14px -6px rgba(0,0,0,.5);
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(1200px 520px at 50% -10%, var(--card) 0%, var(--bg) 55%, var(--bg2) 100%);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+#app{max-width:960px;margin:0 auto;padding:0 16px 40px}
+
+/* ---------- 顶栏 ---------- */
+.topbar{display:flex;align-items:center;gap:12px;padding:16px 0 14px;position:sticky;top:0;z-index:20;background:linear-gradient(180deg,var(--bg) 60%,transparent)}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-seal{width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;box-shadow:var(--shadow-sm);flex-shrink:0}
+.brand-text h1{font-size:19px;font-weight:700;letter-spacing:.02em}
+.brand-text p{font-size:11.5px;color:var(--sub);margin-top:2px;letter-spacing:.04em}
+.brand-text .studio{color:var(--gold-deep);font-weight:600}
+.top-actions{margin-left:auto;display:flex;gap:8px}
+.lang-btn{border:1px solid var(--line);background:var(--card);color:var(--gold-deep);border-radius:9px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+.lang-btn:hover{border-color:var(--gold);color:var(--gold)}
+
+/* ---------- 卡片 ---------- */
+.card{background:var(--card);border:1px solid var(--line-soft);border-radius:16px;box-shadow:var(--shadow);padding:20px;margin-top:16px}
+.card h2{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.card h2 .ic{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:13px}
+.card h2 .tip{font-size:11.5px;color:var(--sub);font-weight:400;margin-left:auto}
+
+/* ---------- 导入区 ---------- */
+.dropzone{border:2px dashed var(--line);border-radius:14px;padding:30px 20px;text-align:center;cursor:pointer;transition:.18s;background:var(--card2)}
+.dropzone:hover,.dropzone.drag{border-color:var(--gold);background:rgba(185,147,85,.06)}
+.dropzone .big{font-size:34px;margin-bottom:10px}
+.dropzone p{font-size:14px;color:var(--ink)}
+.dropzone .sub{font-size:12px;color:var(--sub);margin-top:6px;line-height:1.7}
+.dropzone input{display:none}
+
+/* ---------- 预览 + 参数 ---------- */
+.preview-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+@media (max-width:760px){ .preview-grid{grid-template-columns:1fr} }
+.video-wrap{background:#000;border-radius:12px;overflow:hidden;position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+.video-wrap video{width:100%;height:100%;object-fit:contain;display:block}
+.video-wrap .empty{color:#888;font-size:13px;text-align:center;padding:0 20px}
+.badge-row{position:absolute;top:10px;left:10px;display:flex;gap:6px;flex-wrap:wrap}
+.badge{font-size:11px;font-weight:700;color:#fff;border-radius:6px;padding:3px 8px;letter-spacing:.03em;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.badge.b4k{background:linear-gradient(135deg,#c98a2e,#9a6a20)}
+.badge.hfr{background:linear-gradient(135deg,#3f7dd6,#2f62ad)}
+.badge.gold{background:linear-gradient(135deg,var(--gold),var(--gold-deep))}
+.badge.hide{display:none}
+
+.params{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.param{background:var(--card2);border:1px solid var(--line-soft);border-radius:11px;padding:10px 12px}
+.param .k{font-size:11px;color:var(--sub);margin-bottom:4px}
+.param .v{font-size:13.5px;font-weight:600;word-break:break-all;line-height:1.45}
+.param.wide{grid-column:1/-1}
+.param .v .mini{font-weight:400;color:var(--sub);font-size:11.5px}
+
+/* ---------- 按钮 ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:10px;padding:10px 16px;font-size:13.5px;font-weight:600;cursor:pointer;transition:.15s;font-family:inherit}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--accent2)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#fff}
+.btn-gold:hover:not(:disabled){filter:brightness(1.06)}
+.btn-danger{background:var(--red);color:#fff}
+.btn-ghost{background:transparent;color:var(--sub);border:1px solid var(--line-soft)}
+.btn-ghost:hover:not(:disabled){color:var(--ink);border-color:var(--line)}
+.btn-sm{padding:7px 12px;font-size:12.5px;border-radius:8px}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn-row .spacer{flex:1}
+
+/* ---------- 转换设置 ---------- */
+.setting-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.setting{flex:1;min-width:150px}
+.setting label{display:block;font-size:12px;color:var(--sub);margin-bottom:6px}
+.setting select,.setting input[type=text]{width:100%;padding:9px 11px;border:1px solid var(--line-soft);border-radius:9px;background:var(--card2);color:var(--ink);font-size:13px;font-family:inherit}
+.setting select:focus{outline:none;border-color:var(--accent)}
+.check-row{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-bottom:14px}
+.check-row label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.check-row input{accent-color:var(--gold)}
+
+.rec-status{display:none;align-items:center;gap:10px;font-size:13px;color:var(--red);margin:8px 0 4px}
+.rec-status.on{display:flex}
+.rec-status .dot{width:9px;height:9px;border-radius:50%;background:var(--red);animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.download-link{display:none;margin-top:14px;padding:12px 14px;border-radius:11px;background:rgba(63,157,109,.1);border:1px solid rgba(63,157,109,.32);font-size:13px;color:var(--green);word-break:break-all}
+.download-link a{color:var(--green);font-weight:700}
+.download-link .dl{color:var(--sub);font-size:12px;margin-top:4px}
+
+/* ---------- 提示 ---------- */
+.notice{margin-top:16px;border-left:3px solid var(--gold);background:rgba(185,147,85,.08);border-radius:0 12px 12px 0;padding:14px 16px;font-size:13px;line-height:1.8;color:var(--sub)}
+.notice b{color:var(--gold-deep)}
+.notice code{background:var(--card2);border:1px solid var(--line-soft);border-radius:5px;padding:1px 6px;font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ---------- 页脚 ---------- */
+.footer{margin-top:26px;text-align:center;font-size:11.5px;color:var(--sub);letter-spacing:.12em;line-height:1.8}
+.footer .studio{color:var(--gold-deep);font-weight:600}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:560px){
+  .brand-text h1{font-size:16px}
+  .brand-seal{width:40px;height:40px;font-size:19px}
+  .card{padding:15px}
+  .params{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-seal" aria-hidden="true">码</span>
+      <div class="brand-text">
+        <h1>无码解析转换器</h1>
+        <p><span class="studio">西子工作室</span> · <span data-i18n="brand_sub">视频参数解析 · 格式转换</span></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="lang-btn" id="langBtn" type="button" aria-label="切换语言">EN</button>
+    </div>
+  </header>
+
+  <!-- 导入 -->
+  <section class="card">
+    <div class="dropzone" id="dropzone" role="button" tabindex="0" aria-label="导入视频">
+      <div class="big">🎬</div>
+      <p data-i18n="import_title">点击或拖拽导入视频文件</p>
+      <div class="sub" data-i18n="import_sub">支持 MP4 / WebM / MOV 等，可导入 4K / 高帧率视频测试</div>
+      <input type="file" id="fileInput" accept="video/*">
+    </div>
+  </section>
+
+  <!-- 解析 + 预览 -->
+  <section class="card" id="parseCard" style="display:none">
+    <h2><span class="ic">📊</span><span data-i18n="parse_title">视频解析</span></h2>
+    <div class="preview-grid">
+      <div class="video-wrap">
+        <video id="video" playsinline controls></video>
+        <div class="empty" id="videoEmpty">🎞️</div>
+        <div class="badge-row">
+          <span class="badge b4k hide" id="b4k">4K</span>
+          <span class="badge hfr hide" id="bHfr" data-i18n="badge_hfr">高帧率</span>
+          <span class="badge gold hide" id="bRes"></span>
+        </div>
+      </div>
+      <div class="params">
+        <div class="param wide"><div class="k" data-i18n="p_name">文件名</div><div class="v" id="pName">—</div></div>
+        <div class="param"><div class="k" data-i18n="p_size">文件大小</div><div class="v" id="pSize">—</div></div>
+        <div class="param"><div class="k" data-i18n="p_dur">时长</div><div class="v" id="pDur">—</div></div>
+        <div class="param"><div class="k" data-i18n="p_res">分辨率</div><div class="v" id="pRes">—</div></div>
+        <div class="param"><div class="k" data-i18n="p_fps">帧率</div><div class="v" id="pFps">—</div></div>
+        <div class="param wide"><div class="k" data-i18n="p_codec">编码 / 容器</div><div class="v" id="pCodec">—</div></div>
+        <div class="param wide"><div class="k" data-i18n="p_bitrate">码率（估算）</div><div class="v" id="pBitrate">—</div></div>
+        <div class="param wide">
+          <button class="btn btn-ghost btn-sm" id="fpsBtn" type="button" data-i18n="btn_fps">检测帧率</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 转换 -->
+  <section class="card" id="convertCard" style="display:none">
+    <h2><span class="ic">🔁</span><span data-i18n="convert_title">格式转换</span><span class="tip" data-i18n="convert_tip">MediaRecorder 录制导出 WebM</span></h2>
+
+    <div class="setting-row">
+      <div class="setting">
+        <label data-i18n="set_bitrate">目标码率</label>
+        <select id="bitrateSelect">
+          <option value="2500000">2.5 Mbps（轻量）</option>
+          <option value="5000000" selected>5 Mbps（标准）</option>
+          <option value="8000000">8 Mbps（高清）</option>
+          <option value="12000000">12 Mbps（高码率）</option>
+        </select>
+      </div>
+      <div class="setting">
+        <label data-i18n="set_fps">录制帧率</label>
+        <select id="fpsSelect">
+          <option value="30" selected>30 fps</option>
+          <option value="60">60 fps</option>
+          <option value="24">24 fps</option>
+        </select>
+      </div>
+    </div>
+    <div class="check-row">
+      <label><input type="checkbox" id="fromStart" checked> <span data-i18n="opt_from_start">从片头开始录制</span></label>
+      <label><input type="checkbox" id="audioCheck" checked> <span data-i18n="opt_audio">包含音频</span></label>
+    </div>
+
+    <div class="rec-status" id="recStatus"><span class="dot"></span><span data-i18n="recording">正在录制中…（播放结束后自动停止）</span></div>
+
+    <div class="btn-row">
+      <button class="btn btn-gold" id="recBtn" type="button" data-i18n="btn_rec">▶ 开始录制</button>
+      <button class="btn btn-danger" id="stopBtn" type="button" data-i18n="btn_stop" disabled>⏹ 停止</button>
+      <span class="spacer"></span>
+      <button class="btn btn-ghost" id="frameBtn" type="button" data-i18n="btn_frame">🖼 导出当前帧 PNG</button>
+    </div>
+
+    <div class="download-link" id="downloadBox">
+      <div data-i18n="dl_ready">录制完成，点击下载：</div>
+      <a id="downloadLink" href="#" download="output.webm">output.webm</a>
+      <div class="dl" id="downloadMeta"></div>
+    </div>
+  </section>
+
+  <!-- 说明 -->
+  <section class="card notice" style="margin-top:16px">
+    <b data-i18n="notice_title">说明：</b><span data-i18n="notice_body">浏览器原生无法无损转码 MP4/H.264/H.265 等编码，本工具采用 <code>canvas.captureStream()</code> + <code>MediaRecorder</code> 实时录制方式导出 <code>WebM</code>（画质随码率/帧率设置）。如需专业无损格式转换，请使用 ffmpeg。</span>
+  </section>
+
+  <footer class="footer">—— <span class="studio">西子工作室</span> · 无码解析转换器 ——</footer>
+
+  <!-- 录制用离屏画布 -->
+  <canvas id="frameCanvas" style="display:none"></canvas>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 状态 ================= */
+  var currentFile = null;
+  var currentObjectURL = null;
+  var recorder = null;
+  var chunks = [];
+  var rafId = null;
+  var audioCtx = null, audioSrc = null, audioDest = null, audioNodeCreated = false;
+  var lang = "zh";
+
+  /* ================= DOM ================= */
+  var $ = function(id){ return document.getElementById(id); };
+  var dropzone = $("dropzone"), fileInput = $("fileInput");
+  var parseCard = $("parseCard"), convertCard = $("convertCard");
+  var video = $("video"), videoEmpty = $("videoEmpty");
+  var b4k = $("b4k"), bHfr = $("bHfr"), bRes = $("bRes");
+  var pName = $("pName"), pSize = $("pSize"), pDur = $("pDur"), pRes = $("pRes"),
+      pFps = $("pFps"), pCodec = $("pCodec"), pBitrate = $("pBitrate");
+  var fpsBtn = $("fpsBtn"), bitrateSelect = $("bitrateSelect"), fpsSelect = $("fpsSelect");
+  var fromStart = $("fromStart"), audioCheck = $("audioCheck");
+  var recBtn = $("recBtn"), stopBtn = $("stopBtn"), frameBtn = $("frameBtn");
+  var recStatus = $("recStatus"), downloadBox = $("downloadBox"),
+      downloadLink = $("downloadLink"), downloadMeta = $("downloadMeta");
+  var frameCanvas = $("frameCanvas");
+  var langBtn = $("langBtn");
+
+  /* ================= 国际化 ================= */
+  var I18N = {
+    zh: {
+      brand_sub: "视频参数解析 · 格式转换",
+      import_title: "点击或拖拽导入视频文件",
+      import_sub: "支持 MP4 / WebM / MOV 等，可导入 4K / 高帧率视频测试",
+      parse_title: "视频解析",
+      badge_hfr: "高帧率",
+      p_name: "文件名", p_size: "文件大小", p_dur: "时长", p_res: "分辨率",
+      p_fps: "帧率", p_codec: "编码 / 容器", p_bitrate: "码率（估算）",
+      btn_fps: "检测帧率",
+      convert_title: "格式转换", convert_tip: "MediaRecorder 录制导出 WebM",
+      set_bitrate: "目标码率", set_fps: "录制帧率",
+      opt_from_start: "从片头开始录制", opt_audio: "包含音频",
+      recording: "正在录制中…（播放结束后自动停止）",
+      btn_rec: "▶ 开始录制", btn_stop: "⏹ 停止", btn_frame: "🖼 导出当前帧 PNG",
+      dl_ready: "录制完成，点击下载：",
+      notice_title: "说明：",
+      notice_body: "浏览器原生无法无损转码 MP4/H.264/H.265 等编码，本工具采用 canvas.captureStream() + MediaRecorder 实时录制方式导出 WebM（画质随码率/帧率设置）。如需专业无损格式转换，请使用 ffmpeg。",
+      fps_detecting: "检测中…", fps_approx: "约 N fps", fps_na: "无法估算", fps_none: "—",
+      bitrate_calc: "按文件大小 ÷ 时长估算，仅供参考"
+    },
+    en: {
+      brand_sub: "Video Parse · Convert",
+      import_title: "Click or drop a video file to import",
+      import_sub: "Supports MP4 / WebM / MOV etc. Try importing 4K / high-frame-rate videos.",
+      parse_title: "Video Info",
+      badge_hfr: "High FPS",
+      p_name: "File name", p_size: "File size", p_dur: "Duration", p_res: "Resolution",
+      p_fps: "Frame rate", p_codec: "Codec / Container", p_bitrate: "Bitrate (estimated)",
+      btn_fps: "Detect FPS",
+      convert_title: "Convert", convert_tip: "Record & export WebM via MediaRecorder",
+      set_bitrate: "Target bitrate", set_fps: "Record frame rate",
+      opt_from_start: "Record from beginning", opt_audio: "Include audio",
+      recording: "Recording… (auto-stops when playback ends)",
+      btn_rec: "▶ Start recording", btn_stop: "⏹ Stop", btn_frame: "🖼 Export frame (PNG)",
+      dl_ready: "Recording done, click to download:",
+      notice_title: "Note:",
+      notice_body: "Browsers cannot losslessly transcode MP4/H.264/H.265. This tool records in real time via canvas.captureStream() + MediaRecorder and exports WebM (quality follows bitrate/frame-rate). For professional lossless conversion, use ffmpeg.",
+      fps_detecting: "Detecting…", fps_approx: "~N fps", fps_na: "N/A", fps_none: "—",
+      bitrate_calc: "Estimated from file size ÷ duration"
+    }
+  };
+  function t(key){ return (I18N[lang] && I18N[lang][key] != null) ? I18N[lang][key] : key; }
+  function applyLang(){
+    var els = document.querySelectorAll("[data-i18n]");
+    for(var i=0;i<els.length;i++){
+      var k = els[i].getAttribute("data-i18n");
+      if(I18N[lang][k] != null) els[i].textContent = I18N[lang][k];
+    }
+    document.title = lang === "zh" ? "无码解析转换器 · 视频参数解析与转换" : "Codec-free Video Converter";
+    langBtn.textContent = lang === "zh" ? "EN" : "中文";
+    if(currentFile){ refreshFpsText(); refreshBitrateText(); }
+  }
+  langBtn.addEventListener("click", function(){
+    lang = lang === "zh" ? "en" : "zh";
+    applyLang();
+  });
+
+  /* ================= 工具函数 ================= */
+  function formatBytes(bytes){
+    if(bytes < 1024) return bytes + " B";
+    if(bytes < 1024*1024) return (bytes/1024).toFixed(1) + " KB";
+    if(bytes < 1024*1024*1024) return (bytes/1024/1024).toFixed(2) + " MB";
+    return (bytes/1024/1024/1024).toFixed(2) + " GB";
+  }
+  function formatDuration(sec){
+    if(!isFinite(sec) || sec < 0) return "—";
+    sec = Math.round(sec);
+    var h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), s = sec%60;
+    function pad(n){ return (n<10?"0":"")+n; }
+    if(h > 0) return h + ":" + pad(m) + ":" + pad(s);
+    return pad(m) + ":" + pad(s);
+  }
+  function formatBitrate(bps){
+    if(!isFinite(bps) || bps <= 0) return "—";
+    if(bps >= 1e6) return (bps/1e6).toFixed(2) + " Mbps";
+    if(bps >= 1e3) return (bps/1e3).toFixed(1) + " Kbps";
+    return Math.round(bps) + " bps";
+  }
+  function resLabel(w,h){
+    if(w >= 3840) return "4K UHD";
+    if(w >= 2560) return "2K QHD";
+    if(w >= 1920) return "1080P FHD";
+    if(w >= 1280) return "720P HD";
+    if(w >= 854) return "480P SD";
+    return "SD";
+  }
+  function baseName(){
+    if(!currentFile) return "output";
+    var n = currentFile.name || "video";
+    var i = n.lastIndexOf(".");
+    if(i > 0) n = n.substring(0, i);
+    return n || "output";
+  }
+
+  /* ================= 编码探测 ================= */
+  function detectCodec(file){
+    var mt = (file && file.type ? file.type : "").toLowerCase();
+    var list = [];
+    var probes = [
+      ["H.264 (AVC)", 'video/mp4; codecs="avc1.42E01E, mp4a.40.2"'],
+      ["H.265 (HEVC)", 'video/mp4; codecs="hev1.1.6.L93.B0"'],
+      ["VP9", 'video/webm; codecs="vp9, opus"'],
+      ["VP8", 'video/webm; codecs="vp8, vorbis"'],
+      ["AV1", 'video/mp4; codecs="av01.0.05M.08"'],
+      ["Theora", 'video/ogg; codecs="theora, vorbis"']
+    ];
+    try{
+      for(var i=0;i<probes.length;i++){
+        if(video.canPlayType(probes[i][1]) !== "") list.push(probes[i][0]);
+      }
+    }catch(e){}
+    var container, hint;
+    if(mt.indexOf("mp4") >= 0){ container = "MP4"; hint = "H.264 / H.265 / AV1（浏览器按 canPlayType 探测）"; }
+    else if(mt.indexOf("webm") >= 0){ container = "WebM"; hint = "VP8 / VP9 / AV1"; }
+    else if(mt.indexOf("ogg") >= 0){ container = "Ogg"; hint = "Theora / Vorbis"; }
+    else if(mt.indexOf("quicktime") >= 0 || mt.indexOf("mov") >= 0){ container = "MOV"; hint = "H.264 / ProRes 等"; }
+    else if(mt.indexOf("mpeg") >= 0){ container = "MPEG"; hint = "MPEG-2 / MPEG-4"; }
+    else { container = (mt || "未知"); hint = ""; }
+    return { container: container, hint: hint, list: list };
+  }
+
+  /* ================= 帧率估算 ================= */
+  var currentFps = null;
+  var fpsDetecting = false;
+
+  function refreshFpsText(){
+    if(currentFps != null){
+      pFps.textContent = t("fps_approx").replace("N", Math.round(currentFps));
+    } else if(fpsDetecting){
+      pFps.textContent = t("fps_detecting");
+    } else {
+      pFps.textContent = t("fps_none");
+    }
+  }
+
+  function estimateFpsFallback(){
+    return new Promise(function(resolve){
+      if(!("getVideoPlaybackQuality" in video)){ resolve(null); return; }
+      var wasPaused = video.paused, wasMuted = video.muted, t0 = video.currentTime;
+      video.muted = true;
+      var q0 = video.getVideoPlaybackQuality().totalVideoFrames;
+      var start = performance.now();
+      video.play().then(function(){
+        setTimeout(function(){
+          var q1 = video.getVideoPlaybackQuality().totalVideoFrames;
+          var dt = (performance.now() - start) / 1000;
+          video.muted = wasMuted;
+          if(wasPaused){ video.pause(); } else { video.play().catch(function(){}); }
+          try{ video.currentTime = t0; }catch(e){}
+          resolve((dt > 0 && q1 > q0) ? (q1 - q0) / dt : null);
+        }, 1000);
+      }).catch(function(){ video.muted = wasMuted; resolve(null); });
+    });
+  }
+
+  function estimateFps(){
+    if(!currentFile || !video.videoWidth) return Promise.resolve(null);
+    if(!("requestVideoFrameCallback" in HTMLVideoElement.prototype)){
+      return estimateFpsFallback();
+    }
+    return new Promise(function(resolve){
+      var wasPaused = video.paused, wasMuted = video.muted, wasLoop = video.loop, t0 = video.currentTime;
+      video.muted = true;
+      video.loop = true;
+      var deltas = [];
+      var lastMediaTime = null;
+      var done = false, timer = null;
+      function finish(fps){
+        if(done) return; done = true;
+        if(timer) clearTimeout(timer);
+        video.removeEventListener("ended", onEnded);
+        video.loop = wasLoop;
+        video.muted = wasMuted;
+        if(wasPaused){ video.pause(); } else { video.play().catch(function(){}); }
+        try{ video.currentTime = t0; }catch(e){}
+        resolve(fps);
+      }
+      function onEnded(){ finish(deltas.length >= 2 ? medianFps() : null); }
+      function medianFps(){
+        deltas.sort(function(a,b){ return a-b; });
+        var med = deltas[Math.floor(deltas.length/2)];
+        return med > 0 ? 1000/med : null;
+      }
+      function cb(now, meta){
+        if(done) return;
+        if(lastMediaTime !== null && meta.mediaTime > lastMediaTime){
+          deltas.push(meta.mediaTime - lastMediaTime);
+        }
+        lastMediaTime = meta.mediaTime;
+        if(deltas.length >= 30){ finish(medianFps()); }
+        else { video.requestVideoFrameCallback(cb); }
+      }
+      video.addEventListener("ended", onEnded);
+      video.play().then(function(){
+        video.requestVideoFrameCallback(cb);
+        timer = setTimeout(function(){ finish(deltas.length >= 2 ? medianFps() : null); }, 3000);
+      }).catch(function(){ finish(null); });
+    });
+  }
+
+  function runFpsDetect(){
+    if(fpsDetecting) return;
+    fpsDetecting = true;
+    currentFps = null;
+    refreshFpsText();
+    estimateFps().then(function(fps){
+      fpsDetecting = false;
+      currentFps = (fps != null && isFinite(fps) && fps > 0) ? fps : null;
+      refreshFpsText();
+      updateBadges();
+    });
+  }
+  fpsBtn.addEventListener("click", runFpsDetect);
+
+  /* ================= 徽章 ================= */
+  function updateBadges(){
+    var w = video.videoWidth || 0, h = video.videoHeight || 0;
+    b4k.classList.toggle("hide", w < 3840);
+    bHfr.classList.toggle("hide", !(currentFps != null && currentFps >= 50));
+    if(w > 0){
+      bRes.textContent = resLabel(w, h);
+      bRes.classList.remove("hide");
+    } else {
+      bRes.classList.add("hide");
+    }
+  }
+
+  /* ================= 码率文本 ================= */
+  function refreshBitrateText(){
+    if(currentFile && video.duration > 0){
+      var bps = (currentFile.size * 8) / video.duration;
+      pBitrate.innerHTML = formatBitrate(bps) + ' <span class="mini">· ' + t("bitrate_calc") + "</span>";
+    } else {
+      pBitrate.textContent = "—";
+    }
+  }
+
+  /* ================= 载入并解析 ================= */
+  function loadFile(file){
+    if(!file) return;
+    // 停止可能存在的录制
+    stopRecording(true);
+    currentFile = file;
+    if(currentObjectURL){ URL.revokeObjectURL(currentObjectURL); currentObjectURL = null; }
+    currentFps = null;
+    fpsDetecting = false;
+
+    currentObjectURL = URL.createObjectURL(file);
+    video.src = currentObjectURL;
+    video.load();
+
+    pName.textContent = file.name;
+    pSize.textContent = formatBytes(file.size);
+    pDur.textContent = "—"; pRes.textContent = "—";
+    refreshFpsText();
+    pCodec.textContent = "—"; pBitrate.textContent = "—";
+    downloadBox.style.display = "none";
+    downloadLink.removeAttribute("href");
+    parseCard.style.display = "block";
+    convertCard.style.display = "block";
+  }
+
+  video.addEventListener("loadedmetadata", function(){
+    if(!currentFile) return;
+    pDur.textContent = formatDuration(video.duration);
+    pRes.textContent = video.videoWidth + " × " + video.videoHeight + "（" + resLabel(video.videoWidth, video.videoHeight) + "）";
+    var codec = detectCodec(currentFile);
+    var codecTxt = codec.container;
+    if(codec.hint) codecTxt += " · " + codec.hint;
+    if(codec.list.length) codecTxt += "｜可解码: " + codec.list.join(" / ");
+    pCodec.textContent = codecTxt;
+    refreshBitrateText();
+    updateBadges();
+    videoEmpty.style.display = "none";
+    // 自动估算帧率（静音短促播放）
+    runFpsDetect();
+  });
+
+  video.addEventListener("durationchange", refreshBitrateText);
+
+  /* ================= 导入交互 ================= */
+  dropzone.addEventListener("click", function(){ fileInput.click(); });
+  dropzone.addEventListener("keydown", function(e){
+    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); fileInput.click(); }
+  });
+  fileInput.addEventListener("change", function(){
+    if(fileInput.files && fileInput.files[0]) loadFile(fileInput.files[0]);
+  });
+  ["dragenter","dragover"].forEach(function(ev){
+    dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.add("drag"); });
+  });
+  ["dragleave","drop"].forEach(function(ev){
+    dropzone.addEventListener(ev, function(e){ e.preventDefault(); dropzone.classList.remove("drag"); });
+  });
+  dropzone.addEventListener("drop", function(e){
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if(f) loadFile(f);
+  });
+
+  /* ================= 录制 ================= */
+  function pickMime(){
+    var cands = [
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm;codecs=vp9",
+      "video/webm;codecs=vp8",
+      "video/webm",
+      "video/mp4"
+    ];
+    if(window.MediaRecorder && MediaRecorder.isTypeSupported){
+      for(var i=0;i<cands.length;i++){ if(MediaRecorder.isTypeSupported(cands[i])) return cands[i]; }
+    }
+    return "";
+  }
+
+  function ensureAudioGraph(){
+    if(audioNodeCreated) return true;
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return false;
+      if(!audioCtx) audioCtx = new AC();
+      audioSrc = audioCtx.createMediaElementSource(video);
+      audioSrc.connect(audioCtx.destination); // 保持可听
+      audioDest = audioCtx.createMediaStreamDestination();
+      audioSrc.connect(audioDest);
+      audioNodeCreated = true;
+      return true;
+    }catch(e){ return false; }
+  }
+
+  function drawLoop(){
+    if(!recorder || recorder.state !== "recording") return;
+    var ctx = frameCanvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, frameCanvas.width, frameCanvas.height);
+    rafId = requestAnimationFrame(drawLoop);
+  }
+
+  function setRecordingUI(on){
+    recBtn.disabled = on;
+    stopBtn.disabled = !on;
+    recStatus.classList.toggle("on", on);
+    if(!on) fpsBtn.disabled = false;
+  }
+
+  function startRecording(){
+    if(!currentFile || !video.videoWidth) return;
+    if(recorder && recorder.state === "recording") return;
+
+    var fps = parseInt(fpsSelect.value, 10) || 30;
+    var bits = parseInt(bitrateSelect.value, 10) || 5000000;
+
+    frameCanvas.width = video.videoWidth;
+    frameCanvas.height = video.videoHeight;
+    var stream = frameCanvas.captureStream(fps);
+
+    if(audioCheck.checked && ensureAudioGraph()){
+      if(audioCtx && audioCtx.state === "suspended"){ audioCtx.resume().catch(function(){}); }
+      var at = audioDest && audioDest.stream ? audioDest.stream.getAudioTracks()[0] : null;
+      if(at){ try{ stream.addTrack(at); }catch(e){} }
+    }
+
+    var mime = pickMime();
+    var opts = { videoBitsPerSecond: bits };
+    if(mime) opts.mimeType = mime;
+    try{
+      recorder = new MediaRecorder(stream, opts);
+    }catch(e){
+      try{ recorder = new MediaRecorder(stream); }catch(e2){
+        alert(lang === "zh" ? "当前浏览器不支持 MediaRecorder，无法录制。" : "MediaRecorder is not supported in this browser.");
+        return;
+      }
+    }
+
+    chunks = [];
+    recorder.ondataavailable = function(e){ if(e.data && e.data.size > 0) chunks.push(e.data); };
+    recorder.onstop = function(){
+      var type = (recorder && recorder.mimeType) || "video/webm";
+      var blob = new Blob(chunks, { type: type });
+      var url = URL.createObjectURL(blob);
+      downloadLink.href = url;
+      downloadLink.download = baseName() + ".webm";
+      downloadLink.textContent = baseName() + ".webm";
+      downloadMeta.textContent = formatBytes(blob.size) + " · " + (type || "webm");
+      downloadBox.style.display = "block";
+      cleanupRecording();
+      setRecordingUI(false);
+    };
+    recorder.onerror = function(){ cleanupRecording(); setRecordingUI(false); };
+
+    recorder.start(1000);
+    if(fromStart.checked){ try{ video.currentTime = 0; }catch(e){} }
+    video.addEventListener("ended", autoStop);
+    fpsBtn.disabled = true;
+    setRecordingUI(true);
+    drawLoop();
+    video.play().catch(function(){});
+  }
+
+  function autoStop(){ if(recorder && recorder.state === "recording") recorder.stop(); }
+
+  function stopRecording(silent){
+    if(recorder && recorder.state === "recording"){ recorder.stop(); }
+    else { cleanupRecording(); if(!silent) setRecordingUI(false); }
+  }
+
+  function cleanupRecording(){
+    video.removeEventListener("ended", autoStop);
+    if(rafId){ cancelAnimationFrame(rafId); rafId = null; }
+    recorder = null;
+    chunks = [];
+  }
+
+  recBtn.addEventListener("click", startRecording);
+  stopBtn.addEventListener("click", function(){ stopRecording(false); });
+
+  /* ================= 导出当前帧 ================= */
+  frameBtn.addEventListener("click", function(){
+    if(!currentFile || !video.videoWidth) return;
+    var c = document.createElement("canvas");
+    c.width = video.videoWidth;
+    c.height = video.videoHeight;
+    c.getContext("2d").drawImage(video, 0, 0, c.width, c.height);
+    c.toBlob(function(blob){
+      if(!blob) return;
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = baseName() + "-frame.png";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+    }, "image/png");
+  });
+
+  /* ================= 初始化 ================= */
+  applyLang();
+})();
+</script>
+</body>
+</html>

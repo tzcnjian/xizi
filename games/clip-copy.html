@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>强制复制 · 自动粘贴 · 西子工作室</title>
+<meta name="description" content="强制复制、读取剪贴板、自动粘贴到目标网站输入框。绕过禁止复制限制。西子工作室出品。">
+<meta name="color-scheme" content="light dark">
+<style>
+:root{
+  --bg:#f6f3ec; --bg2:#efe9dd; --card:#ffffff; --card2:#faf7f0;
+  --ink:#2c2418; --sub:#8a7d68; --gold:#b99355; --gold-deep:#9a7438;
+  --accent:#3f7dd6; --accent2:#2f62ad; --red:#d9534f; --green:#3f9d6d;
+  --line:rgba(185,147,85,.22); --line-soft:rgba(44,36,24,.08);
+  --shadow:0 10px 30px -12px rgba(80,60,30,.18);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#14171d; --bg2:#0e1116; --card:#1b1f27; --card2:#202530;
+    --ink:#e7edf4; --sub:#8a94a3; --gold:#d3ad6d; --gold-deep:#e6c488;
+    --accent:#5b93e8; --accent2:#7aa7ee;
+    --line:rgba(211,173,109,.18); --line-soft:rgba(255,255,255,.07);
+    --shadow:0 12px 34px -14px rgba(0,0,0,.6);
+  }
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:radial-gradient(1200px 520px at 50% -10%, var(--card) 0%, var(--bg) 55%, var(--bg2) 100%);
+  color:var(--ink); min-height:100%;
+  -webkit-font-smoothing:antialiased;
+}
+
+.topbar{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line-soft);background:var(--card);box-shadow:var(--shadow);position:sticky;top:0;z-index:10}
+.logo{font-size:16px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.logo .ic{color:var(--gold-deep)}
+.logo .tag{font-size:10px;color:var(--gold-deep);font-weight:600;margin-left:5px;border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.spacer{flex:1}
+.ibtn{border:1px solid var(--line-soft);background:var(--card2);color:var(--sub);border-radius:8px;padding:6px 11px;font-size:12.5px;cursor:pointer;transition:.15s;white-space:nowrap}
+.ibtn:hover{color:var(--ink);border-color:var(--line)}
+.ibtn.on{color:var(--accent);border-color:var(--accent);background:rgba(63,125,214,.08)}
+
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 40px;display:flex;flex-direction:column;gap:16px}
+.card{background:var(--card);border:1px solid var(--line-soft);border-radius:16px;box-shadow:var(--shadow);padding:18px}
+.card h2{font-size:16px;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.card h2 .bar{width:4px;height:16px;background:var(--gold);border-radius:2px}
+.card .desc{font-size:12.5px;color:var(--sub);line-height:1.7;margin-bottom:12px}
+.card label{display:block;font-size:12px;color:var(--sub);margin:12px 0 6px}
+
+textarea,input[type=text]{width:100%;padding:11px 13px;border:1px solid var(--line-soft);border-radius:12px;background:var(--card2);color:var(--ink);font-size:14px;font-family:inherit;line-height:1.6;resize:vertical}
+textarea:focus,input[type=text]:focus{outline:none;border-color:var(--accent)}
+textarea.big{min-height:160px}
+textarea.readonly{background:var(--card2);color:var(--ink)}
+
+.btn-primary{background:var(--accent);color:#fff;border:none;border-radius:11px;padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;margin-top:10px}
+.btn-primary:hover{background:var(--accent2)}
+.btn-primary:disabled{opacity:.6;cursor:not-allowed}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold-deep));color:#fff;border:none;border-radius:11px;padding:11px 18px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s;margin-top:10px}
+.btn-gold:hover{filter:brightness(1.06)}
+.btn-row{display:flex;gap:10px;flex-wrap:wrap}
+.btn-row .btn-primary,.btn-row .btn-gold{flex:1;min-width:130px}
+
+.status{font-size:12.5px;margin-top:10px;padding:9px 11px;border-radius:9px;display:none;line-height:1.55;word-break:break-word}
+.status.ok{display:block;background:rgba(63,157,109,.12);color:var(--green);border:1px solid rgba(63,157,109,.3)}
+.status.err{display:block;background:rgba(217,83,79,.1);color:var(--red);border:1px solid rgba(217,83,79,.3)}
+.status.info{display:block;background:rgba(63,125,214,.1);color:var(--accent);border:1px solid rgba(63,125,214,.3)}
+
+details{background:var(--card2);border:1px solid var(--line-soft);border-radius:12px;padding:11px 13px;margin-top:12px}
+details summary{cursor:pointer;font-size:13px;color:var(--gold-deep);font-weight:600;user-select:none}
+details .inner{margin-top:10px}
+details .inner p{font-size:12.5px;color:var(--sub);line-height:1.75;margin:6px 0}
+
+.codebox{border:1px solid var(--line-soft);border-radius:11px;overflow:hidden;margin-top:10px;background:var(--bg2)}
+.codehead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 11px;border-bottom:1px solid var(--line-soft);background:var(--card2)}
+.codehead span{font-size:12px;color:var(--sub)}
+.code{display:block;padding:12px;font-family:ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;font-size:12px;line-height:1.6;color:var(--ink);white-space:pre-wrap;word-break:break-all;overflow-x:auto}
+.hint{font-size:12px;color:var(--sub);line-height:1.75;margin-top:10px}
+.hint a{color:var(--accent)}
+.footer{text-align:center;font-size:12px;color:var(--sub);padding:6px 0 24px}
+
+@media (max-width:640px){
+  .logo{font-size:14px}
+  .card{padding:15px}
+  .btn-row .btn-primary,.btn-row .btn-gold{min-width:100%}
+}
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo"><span class="ic">🔓</span> <span data-i18n="logoTitle">强制复制 · 自动粘贴</span> <span class="tag">西子工作室</span></div>
+    <div class="spacer"></div>
+    <button class="ibtn" id="langBtn" type="button">EN</button>
+  </header>
+
+  <main class="wrap">
+    <!-- ① 强制复制 -->
+    <section class="card">
+      <h2><span class="bar"></span><span data-i18n="sec1Title">强制复制</span></h2>
+      <p class="desc" data-i18n="sec1Desc">在下方粘贴需要复制的文字，点「一键复制」。即使浏览器拦截了 navigator.clipboard，也会自动降级到 execCommand 与手动选中兜底。</p>
+      <textarea class="big" id="copyInput" data-i18n-ph="copyPh" placeholder="在这里粘贴或输入要复制的内容…"></textarea>
+      <div class="btn-row">
+        <button class="btn-gold" id="copyBtn" type="button" data-i18n="copyBtn">📋 一键复制</button>
+        <button class="btn-primary" id="selectBtn" type="button" data-i18n="selectBtn">选中全部文字</button>
+      </div>
+      <div class="status" id="copyStatus"></div>
+
+      <details>
+        <summary data-i18n="unblockTitle">🔓 如何「解除禁止复制」（对付禁右键 / 禁 Ctrl+C / 禁选中的网页）</summary>
+        <div class="inner">
+          <p data-i18n="unblockDesc">很多网站通过 oncopy 返回 false、user-select:none、onselectstart 等方式禁止复制。把下面这段代码收藏为书签，在受限制的网页上点一下该书签即可解除限制，然后正常选中复制。</p>
+          <div class="codebox">
+            <div class="codehead"><span data-i18n="bookmarkletLabel">书签脚本（javascript: 代码）</span><button class="ibtn" type="button" data-copy="unblockCode" data-i18n="copySmall">复制</button></div>
+            <code class="code" id="unblockCode"></code>
+          </div>
+          <p class="hint" data-i18n="howToBM">使用方法：复制代码 → 浏览器新建书签 → 把地址/URL 粘贴为这段代码 → 保存。在目标网页点击该书签即可生效。</p>
+        </div>
+      </details>
+    </section>
+
+    <!-- ② 读取剪贴板 -->
+    <section class="card">
+      <h2><span class="bar"></span><span data-i18n="sec2Title">读取剪贴板</span></h2>
+      <p class="desc" data-i18n="sec2Desc">读取当前系统剪贴板中的文本内容（需授权）。首次使用浏览器可能弹出「允许访问剪贴板」提示。</p>
+      <button class="btn-primary" id="readBtn" type="button" data-i18n="readBtn">📖 读取剪贴板</button>
+      <div class="status" id="readStatus"></div>
+      <label data-i18n="clipLabel">剪贴板内容</label>
+      <textarea class="readonly" id="clipContent" rows="5" readonly data-i18n-ph="clipPh" placeholder="读取后内容显示在这里…"></textarea>
+      <button class="btn-primary" id="copyClipBtn" type="button" data-i18n="copyClipBtn">复制这段内容</button>
+      <div class="status" id="copyClipStatus"></div>
+    </section>
+
+    <!-- ③ 自动粘贴 -->
+    <section class="card">
+      <h2><span class="bar"></span><span data-i18n="sec3Title">自动粘贴到目标网站</span></h2>
+      <p class="desc" data-i18n="sec3Desc">由于浏览器跨站安全限制，本页面无法直接向其它网站写入内容。做法是：先复制内容，再在目标网站点「自动粘贴书签」，即可把剪贴板内容填入第一个输入框。</p>
+      <label data-i18n="targetLabel">目标网址</label>
+      <input type="text" id="targetUrl" value="https://xizi.me/games/ds-api.html" placeholder="https://xizi.me/games/ds-api.html" spellcheck="false">
+      <button class="btn-gold" id="openBtn" type="button" data-i18n="openBtn">↗ 在新窗口打开目标网站</button>
+
+      <details open>
+        <summary data-i18n="pasteTitle">🎯 自动粘贴书签（在目标网站点击即粘贴剪贴板）</summary>
+        <div class="inner">
+          <p data-i18n="pasteDesc">复制下面这段书签代码，收藏为书签。先复制好要粘贴的文字，然后打开目标网站，点击该书签，它会自动把剪贴板内容写入当前页面第一个文本框 / 输入框。</p>
+          <div class="codebox">
+            <div class="codehead"><span data-i18n="bookmarkletLabel2">自动粘贴书签脚本</span><button class="ibtn" type="button" data-copy="pasteCode" data-i18n="copySmall">复制</button></div>
+            <code class="code" id="pasteCode"></code>
+          </div>
+          <p class="hint" data-i18n="howToBM2">收藏方法同上：新建书签 → URL 粘贴此代码 → 保存。使用时需先复制文字（本页「一键复制」或任意来源），再到目标网站点击书签。</p>
+        </div>
+      </details>
+    </section>
+
+    <div class="footer" data-i18n="footer">西子工作室出品 · 所有操作均在本地浏览器完成，不经过任何服务器</div>
+  </main>
+
+<script>
+(function(){
+  'use strict';
+
+  var L = 'zh';
+  var T = {
+    zh: {
+      logoTitle:'强制复制 · 自动粘贴',
+      sec1Title:'强制复制', sec1Desc:'在下方粘贴需要复制的文字，点「一键复制」。即使浏览器拦截了 navigator.clipboard，也会自动降级到 execCommand 与手动选中兜底。',
+      copyBtn:'📋 一键复制', selectBtn:'选中全部文字', copyPh:'在这里粘贴或输入要复制的内容…',
+      unblockTitle:'🔓 如何「解除禁止复制」（对付禁右键 / 禁 Ctrl+C / 禁选中的网页）',
+      unblockDesc:'很多网站通过 oncopy 返回 false、user-select:none、onselectstart 等方式禁止复制。把下面这段代码收藏为书签，在受限制的网页上点一下该书签即可解除限制，然后正常选中复制。',
+      bookmarkletLabel:'书签脚本（javascript: 代码）', bookmarkletLabel2:'自动粘贴书签脚本',
+      copySmall:'复制', howToBM:'使用方法：复制代码 → 浏览器新建书签 → 把地址/URL 粘贴为这段代码 → 保存。在目标网页点击该书签即可生效。',
+      sec2Title:'读取剪贴板', sec2Desc:'读取当前系统剪贴板中的文本内容（需授权）。首次使用浏览器可能弹出「允许访问剪贴板」提示。',
+      readBtn:'📖 读取剪贴板', clipLabel:'剪贴板内容', clipPh:'读取后内容显示在这里…', copyClipBtn:'复制这段内容',
+      sec3Title:'自动粘贴到目标网站',
+      sec3Desc:'由于浏览器跨站安全限制，本页面无法直接向其它网站写入内容。做法是：先复制内容，再在目标网站点「自动粘贴书签」，即可把剪贴板内容填入第一个输入框。',
+      targetLabel:'目标网址', openBtn:'↗ 在新窗口打开目标网站',
+      pasteTitle:'🎯 自动粘贴书签（在目标网站点击即粘贴剪贴板）',
+      pasteDesc:'复制下面这段书签代码，收藏为书签。先复制好要粘贴的文字，然后打开目标网站，点击该书签，它会自动把剪贴板内容写入当前页面第一个文本框 / 输入框。',
+      howToBM2:'收藏方法同上：新建书签 → URL 粘贴此代码 → 保存。使用时需先复制文字（本页「一键复制」或任意来源），再到目标网站点击书签。',
+      footer:'西子工作室出品 · 所有操作均在本地浏览器完成，不经过任何服务器',
+      copied:'✅ 已复制到剪贴板', copyFailed:'复制失败：请手动 Ctrl+C（已为你选中文字）',
+      copyManual:'浏览器限制了自动复制，已选中文字，请手动按 Ctrl+C',
+      readUnsupported:'当前浏览器不支持读取剪贴板（需 HTTPS 且浏览器较新）',
+      readEmpty:'剪贴板为空，没有文本内容',
+      readOk:'读取成功：', readDenied:'读取失败：请允许剪贴板访问权限，或在地址栏/设置里开启',
+      chars:'字符', noContent:'剪贴板为空，无可复制内容'
+    },
+    en: {
+      logoTitle:'Force Copy · Auto Paste',
+      sec1Title:'Force Copy', sec1Desc:'Paste the text below and hit "Copy". If navigator.clipboard is blocked, it automatically falls back to execCommand and manual selection.',
+      copyBtn:'📋 Copy', selectBtn:'Select All Text', copyPh:'Paste or type the content to copy here…',
+      unblockTitle:'🔓 How to "unblock copy" (pages blocking right-click / Ctrl+C / selection)',
+      unblockDesc:'Many sites block copying via oncopy=false, user-select:none, onselectstart, etc. Save the script below as a bookmark, click it on the restricted page to lift the restriction, then select and copy normally.',
+      bookmarkletLabel:'Bookmarklet (javascript: code)', bookmarkletLabel2:'Auto-paste bookmarklet',
+      copySmall:'Copy', howToBM:'How to use: copy the code → create a bookmark → paste this code as the URL → save. Click the bookmark on the target page.',
+      sec2Title:'Read Clipboard', sec2Desc:'Read the current text on your system clipboard (needs permission). The browser may ask to allow clipboard access on first use.',
+      readBtn:'📖 Read Clipboard', clipLabel:'Clipboard content', clipPh:'Content will appear here after reading…', copyClipBtn:'Copy this content',
+      sec3Title:'Auto Paste to Target Site',
+      sec3Desc:'Due to cross-origin browser security, this page cannot write directly into other sites. Instead: copy the text first, then click the "auto-paste bookmark" on the target site to fill its first input box.',
+      targetLabel:'Target URL', openBtn:'↗ Open target site in new window',
+      pasteTitle:'🎯 Auto-paste bookmarklet (click on target site to paste clipboard)',
+      pasteDesc:'Copy the bookmarklet code below and save it as a bookmark. Copy the text first, open the target site, then click the bookmark — it will write the clipboard into the first textarea / input on the page.',
+      howToBM2:'Save the same way: new bookmark → paste this code as URL → save. Copy text first, then click the bookmark on the target site.',
+      footer:'By Xizi Studio · Everything runs locally in your browser, nothing goes through any server',
+      copied:'✅ Copied to clipboard', copyFailed:'Copy failed: press Ctrl+C (text has been selected)',
+      copyManual:'Browser blocked auto-copy; text selected, press Ctrl+C',
+      readUnsupported:'Clipboard read is not supported (requires HTTPS and a modern browser)',
+      readEmpty:'Clipboard is empty (no text)', readOk:'Read OK: ', readDenied:'Read failed: please allow clipboard access in the browser',
+      chars:' chars', noContent:'Clipboard is empty, nothing to copy'
+    }
+  };
+  function t(k){ return T[L][k] || k; }
+
+  var $ = function(id){ return document.getElementById(id); };
+  var copyInput = $('copyInput'), clipContent = $('clipContent'), targetUrl = $('targetUrl');
+
+  // ---- 书签脚本（作为 JS 字符串保存，避免 HTML 转义问题）----
+  var UNBLOCK = "javascript:(function(){var s=document.createElement('style');s.textContent='*,*::before,*::after{-webkit-user-select:auto!important;user-select:auto!important;}';document.head.appendChild(s);document.oncopy=document.oncut=document.onpaste=document.oncontextmenu=document.onselectstart=null;var a=document.querySelectorAll('*');for(var i=0;i<a.length;i++){a[i].oncopy=a[i].oncut=a[i].onpaste=a[i].oncontextmenu=a[i].onselectstart=null;a[i].style.webkitUserSelect='auto';a[i].style.userSelect='auto';}alert('已解除禁止复制，现在可以选中并复制文字了');})();";
+
+  var PASTE = "javascript:(function(){function setVal(el,t){el.focus();try{el.value=t;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));}catch(e){}}function pick(){var el=document.activeElement;if(el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&/text|search|url|email|tel|password/i.test(el.type||''))))return el;var list=document.querySelectorAll('textarea,input[type=text],input[type=search],input[type=url],input[type=email],input[type=tel],input:not([type])');return list[0]||null;}if(navigator.clipboard&&navigator.clipboard.readText){navigator.clipboard.readText().then(function(txt){var el=pick();if(!el){alert('未找到输入框');return;}setVal(el,txt);}).catch(function(){alert('读取剪贴板失败，请手动 Ctrl+V');});}else{alert('此浏览器不支持自动读取剪贴板，请手动 Ctrl+V');}})();";
+
+  $('unblockCode').textContent = UNBLOCK;
+  $('pasteCode').textContent = PASTE;
+
+  // ---- 通用：显示状态 ----
+  function showStatus(el, kind, msg){
+    el.textContent = msg;
+    el.className = 'status ' + kind;
+  }
+
+  // ---- 复制：clipboard API + execCommand 降级 + 手动选中兜底 ----
+  function legacyCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly','');
+    ta.style.position = 'fixed';
+    ta.style.top = '-9999px';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    var sel = document.getSelection();
+    var oldRange = (sel.rangeCount > 0) ? sel.getRangeAt(0) : null;
+    ta.select();
+    try{ ta.setSelectionRange(0, ta.value.length); }catch(e){}
+    var ok = false;
+    try{ ok = document.execCommand('copy'); }catch(e){ ok = false; }
+    document.body.removeChild(ta);
+    if(oldRange && sel.removeAllRanges){ sel.removeAllRanges(); sel.addRange(oldRange); }
+    return ok;
+  }
+
+  function selectTextarea(ta){
+    ta.focus();
+    ta.select();
+    try{ ta.setSelectionRange(0, ta.value.length); }catch(e){}
+  }
+
+  function copyWithFallback(text, statusEl, onManual){
+    function done(ok){
+      if(ok){ showStatus(statusEl, 'ok', t('copied')); }
+      else if(onManual){
+        onManual();
+        showStatus(statusEl, 'err', t('copyManual'));
+      } else {
+        showStatus(statusEl, 'err', t('copyFailed'));
+      }
+    }
+    var secure = (window.isSecureContext === true);
+    if(navigator.clipboard && navigator.clipboard.writeText && secure){
+      navigator.clipboard.writeText(text).then(function(){ done(true); }, function(){ done(legacyCopy(text)); });
+    } else {
+      done(legacyCopy(text));
+    }
+  }
+
+  // ---- ① 强制复制 ----
+  $('copyBtn').addEventListener('click', function(){
+    var text = copyInput.value;
+    if(!text){ showStatus($('copyStatus'), 'err', t('readEmpty')); selectTextarea(copyInput); return; }
+    copyWithFallback(text, $('copyStatus'), function(){ selectTextarea(copyInput); });
+  });
+
+  $('selectBtn').addEventListener('click', function(){
+    selectTextarea(copyInput);
+    showStatus($('copyStatus'), 'info', t('copyFailed'));
+  });
+
+  // ---- ② 读取剪贴板 ----
+  $('readBtn').addEventListener('click', function(){
+    if(!navigator.clipboard || !navigator.clipboard.readText){
+      showStatus($('readStatus'), 'err', t('readUnsupported'));
+      return;
+    }
+    navigator.clipboard.readText().then(function(txt){
+      if(txt === undefined || txt === null || txt === ''){
+        clipContent.value = '';
+        showStatus($('readStatus'), 'err', t('readEmpty'));
+      } else {
+        clipContent.value = txt;
+        showStatus($('readStatus'), 'ok', t('readOk') + txt.length + ' ' + t('chars'));
+      }
+    }).catch(function(){
+      showStatus($('readStatus'), 'err', t('readDenied'));
+    });
+  });
+
+  $('copyClipBtn').addEventListener('click', function(){
+    var text = clipContent.value;
+    if(!text){ showStatus($('copyClipStatus'), 'err', t('noContent')); return; }
+    copyWithFallback(text, $('copyClipStatus'), function(){ selectTextarea(clipContent); });
+  });
+
+  // ---- 复制书签代码按钮 ----
+  document.querySelectorAll('[data-copy]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var target = $(btn.getAttribute('data-copy'));
+      var text = target ? target.textContent : '';
+      if(!text) return;
+      copyWithFallback(text, null, function(){});
+      // 状态反馈直接改按钮文字
+      var old = btn.textContent;
+      btn.textContent = '✓ ' + t('copied');
+      setTimeout(function(){ btn.textContent = old; }, 1500);
+    });
+  });
+
+  // ---- ③ 打开目标网站 ----
+  $('openBtn').addEventListener('click', function(){
+    var url = (targetUrl.value || '').trim();
+    if(!url){ showStatus($('copyStatus'), 'err', 'URL'); return; }
+    if(!/^https?:\/\//i.test(url)){ url = 'https://' + url; }
+    window.open(url, '_blank', 'noopener');
+  });
+
+  // ---- 语言切换 ----
+  function applyLang(){
+    document.querySelectorAll('[data-i18n]').forEach(function(el){
+      var k = el.getAttribute('data-i18n');
+      if(T[L][k] !== undefined) el.textContent = T[L][k];
+    });
+    document.querySelectorAll('[data-i18n-ph]').forEach(function(el){
+      var k = el.getAttribute('data-i18n-ph');
+      if(T[L][k] !== undefined) el.placeholder = T[L][k];
+    });
+    $('langBtn').textContent = (L === 'zh') ? 'EN' : '中';
+    try{ localStorage.setItem('clip-copy-lang', L); }catch(e){}
+  }
+  $('langBtn').addEventListener('click', function(){
+    L = (L === 'zh') ? 'en' : 'zh';
+    applyLang();
+  });
+
+  // ---- 初始化 ----
+  (function init(){
+    try{
+      var saved = localStorage.getItem('clip-copy-lang');
+      if(saved === 'en' || saved === 'zh') L = saved;
+      var u = localStorage.getItem('clip-copy-url');
+      if(u) targetUrl.value = u;
+    }catch(e){}
+    applyLang();
+  })();
+
+  targetUrl.addEventListener('change', function(){
+    try{ localStorage.setItem('clip-copy-url', targetUrl.value.trim()); }catch(e){}
+  });
+})();
+</script>
+</body>
+</html>
