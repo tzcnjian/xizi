@@ -164,8 +164,48 @@ body{
 @media (max-width:760px){
   .sidebar{display:none}
   .msg .wrap{max-width:92%}
-  .cfg{left:12px;right:12px;width:auto}
+  .cfg{left:12px;right:12px;width:360px;max-width:100%}
 }
+
+/* ============ 详细配置：参数说明卡 ============ */
+.cfg .field-hint{display:block;font-size:10.5px;color:var(--sub2);margin:3px 0 0;line-height:1.55}
+.cfg .field-hint b{color:var(--gold-deep);font-weight:600}
+.cfg .key-link{font-size:11px;color:var(--accent);text-decoration:none;margin-top:6px;display:inline-block}
+.cfg .key-link:hover{text-decoration:underline}
+.cfg .model-note{font-size:11px;color:var(--sub);background:var(--card2);border:1px solid var(--line-soft);border-radius:9px;padding:9px 11px;margin-top:10px;line-height:1.65}
+.cfg .model-note b{color:var(--gold-deep)}
+.cfg .badge{display:inline-block;font-size:9.5px;padding:1px 6px;border-radius:6px;margin-left:5px;vertical-align:1px}
+.cfg .badge.vision{background:rgba(91,147,232,.14);color:var(--accent)}
+.cfg .badge.reason{background:rgba(139,124,246,.16);color:var(--violet)}
+.cfg .badge.fast{background:rgba(67,201,138,.14);color:var(--green)}
+.cfg .sec-title{font-size:12px;font-weight:700;color:var(--ink);margin:16px 0 6px;padding-top:12px;border-top:1px dashed var(--line-soft)}
+.cfg .preset-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cfg .preset{font-size:11px;border:1px solid var(--line-soft);background:var(--card2);color:var(--sub);border-radius:8px;padding:5px 9px;cursor:pointer;transition:.15s}
+.cfg .preset:hover{color:var(--gold-deep);border-color:var(--gold)}
+.cfg .preset.on{color:var(--gold-deep);border-color:var(--gold);background:var(--gold-dim)}
+
+/* ============ 新手引导 ============ */
+.guide-mask{position:fixed;inset:0;background:rgba(5,8,14,.72);backdrop-filter:blur(4px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;animation:fade .3s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.guide-card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);max-width:440px;width:100%;padding:28px 26px;position:relative;animation:pop .35s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{opacity:0;transform:translateY(20px) scale(.96)}to{opacity:1;transform:none}}
+.guide-card .g-step{font-size:11px;color:var(--gold-deep);letter-spacing:.08em;margin-bottom:6px}
+.guide-card h3{font-size:20px;margin-bottom:8px}
+.guide-card .g-body{font-size:13.5px;color:var(--sub);line-height:1.8;margin-bottom:18px}
+.guide-card .g-body b{color:var(--ink)}
+.guide-card .g-body .g-item{display:flex;gap:9px;margin:8px 0;align-items:flex-start}
+.guide-card .g-body .g-ico{font-size:18px;flex-shrink:0;line-height:1.5}
+.guide-card .g-dots{display:flex;gap:6px;justify-content:center;margin-bottom:18px}
+.guide-card .g-dots i{width:8px;height:8px;border-radius:50%;background:var(--line);transition:.2s}
+.guide-card .g-dots i.on{background:var(--gold);width:20px;border-radius:4px}
+.guide-card .g-btns{display:flex;gap:10px}
+.guide-card .g-btns button{flex:1;border:none;border-radius:11px;padding:12px;font-size:14px;font-weight:600;cursor:pointer;transition:.15s}
+.guide-card .g-next{background:linear-gradient(135deg,var(--accent),var(--violet));color:#fff}
+.guide-card .g-next:hover{filter:brightness(1.08)}
+.guide-card .g-skip{background:transparent;color:var(--sub);border:1px solid var(--line-soft)!important}
+.guide-card .g-skip:hover{color:var(--ink)}
+.guide-card .g-close{position:absolute;top:14px;right:16px;background:none;border:none;color:var(--sub2);font-size:18px;cursor:pointer}
+.guide-highlight{position:relative;z-index:201;box-shadow:0 0 0 3px var(--gold),0 0 40px rgba(211,173,109,.4)!important;border-radius:12px!important}
 </style>
 </head>
 <body>
@@ -195,8 +235,16 @@ body{
       <div class="ptabs" id="providerTabs"></div>
       <div id="cfgBody"></div>
       <div class="row">
-        <div><label>temperature</label><input type="text" id="tempInput" value="1.0"></div>
-        <div><label>max_tokens</label><input type="text" id="maxtokInput" value="4096"></div>
+        <div><label>temperature <span style="color:var(--sub2)">· 创造性</span></label><input type="text" id="tempInput" value="1.0"></div>
+        <div><label>max_tokens <span style="color:var(--sub2)">· 长度</span></label><input type="text" id="maxtokInput" value="4096"></div>
+      </div>
+      <span class="field-hint" id="paramHint">temperature 越高回答越有创意（0–2，推荐 0.7–1.3）；max_tokens 是单次回复最大长度。</span>
+      <div class="preset-row" id="presetRow">
+        <button class="preset" type="button" data-t="0.3" data-m="1024">🧊 严谨</button>
+        <button class="preset" type="button" data-t="0.7" data-m="2048">⚖️ 均衡</button>
+        <button class="preset" type="button" data-t="1.0" data-m="4096">✨ 默认</button>
+        <button class="preset" type="button" data-t="1.3" data-m="8192">🎨 创意</button>
+        <button class="preset" type="button" data-t="1.5" data-m="16384">🚀 长篇</button>
       </div>
       <button class="btn-primary" id="saveBtn" type="button">保存并开始使用</button>
       <button class="btn-primary" id="testBtn" type="button" style="background:linear-gradient(135deg,var(--green),#2f9d6d);margin-top:8px">🔌 测试连接</button>
@@ -230,36 +278,80 @@ body{
   'use strict';
 
   /* ============ 多供应商定义（DeepSeek 优先） ============ */
+  /* 每项附加：desc(一句话) keyUrl(Key获取地址) guide(配置要点) modelNote(模型说明) */
   var PROVIDERS = {
     deepseek: {
       name:'DeepSeek', color:'#4d6bfe', defaultKey:'', defaultEndpoint:'https://api.deepseek.com',
-      models:[{v:'deepseek-chat',n:'deepseek-chat（对话）'},{v:'deepseek-reasoner',n:'deepseek-reasoner（推理）'}],
-      vision:false, reasonerNoParams:['deepseek-reasoner'], desc:'官方直连 · CORS 开放 · 高性价比'
+      models:[
+        {v:'deepseek-chat',n:'deepseek-chat', tag:'对话 · 快', badge:'fast', note:'通用对话模型，速度快、性价比极高，日常问答/写作/翻译首选。'},
+        {v:'deepseek-reasoner',n:'deepseek-reasoner', tag:'推理 · 深度', badge:'reason', note:'深度推理模型（R1），会先「思考」再回答，适合数学/代码/复杂逻辑题，回复较慢但更严谨。'}
+      ],
+      vision:false, reasonerNoParams:['deepseek-reasoner'],
+      desc:'官方直连 · CORS 开放 · 高性价比',
+      keyUrl:'https://platform.deepseek.com/api_keys',
+      guide:'推荐新手首选。在 platform.deepseek.com 注册 → 左侧「API Keys」→ 创建新 Key → 复制 sk- 开头字符串粘贴到下方。新用户通常有免费额度。',
+      modelNote:'deepseek-chat 用于日常对话；deepseek-reasoner 用于需要深度推理的难题。两者都暂不支持图片识别。'
     },
     openai: {
       name:'OpenAI', color:'#10a37f', defaultKey:'', defaultEndpoint:'https://api.openai.com/v1',
-      models:[{v:'gpt-4o',n:'gpt-4o（多模态）'},{v:'gpt-4o-mini',n:'gpt-4o-mini（快）'},{v:'gpt-4.1',n:'gpt-4.1'}],
-      vision:true, reasonerNoParams:['o1','o3'], desc:'OpenAI 官方 / 兼容中转'
+      models:[
+        {v:'gpt-4o',n:'gpt-4o', tag:'多模态 · 旗舰', badge:'vision', note:'旗舰多模态模型，支持图片识别，综合能力最强。'},
+        {v:'gpt-4o-mini',n:'gpt-4o-mini', tag:'快 · 便宜', badge:'fast', note:'轻量快速，成本低，日常任务够用。'},
+        {v:'gpt-4.1',n:'gpt-4.1', tag:'长文本', badge:'vision', note:'适合长上下文与复杂指令，同样支持视觉。'}
+      ],
+      vision:true, reasonerNoParams:['o1','o3'],
+      desc:'OpenAI 官方 / 兼容中转',
+      keyUrl:'https://platform.openai.com/api-keys',
+      guide:'在 platform.openai.com 的 API Keys 页创建 Key。OpenAI 需要充值并可能受地区限制，国内直连可能不稳定。',
+      modelNote:'gpt-4o 全能、gpt-4o-mini 便宜、gpt-4.1 长文本。o1/o3 系列为推理模型，会自动忽略 temperature 参数。'
     },
     qwen: {
       name:'通义千问', color:'#615ced', defaultKey:'', defaultEndpoint:'https://dashscope.aliyuncs.com/compatible-mode/v1',
-      models:[{v:'qwen-plus',n:'qwen-plus（对话）'},{v:'qwen-max',n:'qwen-max（强）'},{v:'qwen-vl-plus',n:'qwen-vl-plus（视觉）'}],
-      vision:true, reasonerNoParams:[], desc:'阿里通义 · OpenAI 兼容模式'
+      models:[
+        {v:'qwen-plus',n:'qwen-plus', tag:'对话', badge:'fast', note:'均衡型对话模型，性价比高。'},
+        {v:'qwen-max',n:'qwen-max', tag:'旗舰', badge:'', note:'能力最强的旗舰模型，适合复杂任务。'},
+        {v:'qwen-vl-plus',n:'qwen-vl-plus', tag:'视觉', badge:'vision', note:'多模态视觉模型，支持图片识别。'}
+      ],
+      vision:true, reasonerNoParams:[],
+      desc:'阿里通义 · OpenAI 兼容模式',
+      keyUrl:'https://bailian.console.aliyun.com/',
+      guide:'在阿里云百炼平台开通「模型服务」，创建 API-KEY。国内直连稳定，中文效果好。',
+      modelNote:'qwen-plus 均衡、qwen-max 最强、qwen-vl-plus 看图。'
     },
     zhipu: {
       name:'智谱 GLM', color:'#3859ff', defaultKey:'', defaultEndpoint:'https://open.bigmodel.cn/api/paas/v4',
-      models:[{v:'glm-4-plus',n:'glm-4-plus（对话）'},{v:'glm-4-air',n:'glm-4-air（快）'},{v:'glm-4v-plus',n:'glm-4v-plus（视觉）'}],
-      vision:true, reasonerNoParams:[], desc:'智谱清言 · 兼容接口'
+      models:[
+        {v:'glm-4-plus',n:'glm-4-plus', tag:'对话', badge:'', note:'新一代 GLM-4 系列，综合能力均衡。'},
+        {v:'glm-4-air',n:'glm-4-air', tag:'快 · 免费', badge:'fast', note:'轻量快速，有免费额度，日常使用划算。'},
+        {v:'glm-4v-plus',n:'glm-4v-plus', tag:'视觉', badge:'vision', note:'多模态视觉模型，支持图片。'}
+      ],
+      vision:true, reasonerNoParams:[],
+      desc:'智谱清言 · 兼容接口',
+      keyUrl:'https://open.bigmodel.cn/usercenter/apikeys',
+      guide:'在 open.bigmodel.cn 控制台创建 API Key。glm-4-air 有免费额度，适合体验。',
+      modelNote:'glm-4-plus 均衡、glm-4-air 免费快、glm-4v-plus 看图。'
     },
     kimi: {
       name:'Kimi', color:'#f5a623', defaultKey:'', defaultEndpoint:'https://api.moonshot.cn/v1',
-      models:[{v:'moonshot-v1-8k',n:'moonshot-v1-8k'},{v:'moonshot-v1-32k',n:'moonshot-v1-32k'},{v:'moonshot-v1-128k',n:'moonshot-v1-128k'}],
-      vision:false, reasonerNoParams:[], desc:'月之暗面 Kimi'
+      models:[
+        {v:'moonshot-v1-8k',n:'moonshot-v1-8k', tag:'短文本', badge:'fast', note:'8K 上下文，适合短对话。'},
+        {v:'moonshot-v1-32k',n:'moonshot-v1-32k', tag:'中文本', badge:'', note:'32K 上下文，日常推荐。'},
+        {v:'moonshot-v1-128k',n:'moonshot-v1-128k', tag:'长文本', badge:'', note:'128K 超长上下文，适合长文档。'}
+      ],
+      vision:false, reasonerNoParams:[],
+      desc:'月之暗面 Kimi',
+      keyUrl:'https://platform.moonshot.cn/console/api-keys',
+      guide:'在 Moonshot 平台控制台创建 API Key。擅长长文本与中文理解。',
+      modelNote:'数字代表上下文长度（8k/32k/128k），越长能处理的文本越多。'
     },
     custom: {
       name:'自定义', color:'#8b94a7', defaultKey:'', defaultEndpoint:'',
-      models:[{v:'custom',n:'自定义模型名'}],
-      vision:true, reasonerNoParams:[], desc:'任意 OpenAI 兼容端点'
+      models:[{v:'custom',n:'自定义模型名', tag:'', badge:'', note:'手动填写任意 OpenAI 兼容端点的地址与模型名。'}],
+      vision:true, reasonerNoParams:[],
+      desc:'任意 OpenAI 兼容端点',
+      keyUrl:'',
+      guide:'填写你自建或第三方中转的接口地址（含 /v1），再填 Key 和模型名。适合接 Ollama、OneAPI、new-api 等。',
+      modelNote:'接口地址示例：https://your-host/v1；模型名需与你的服务端一致。'
     }
   };
 
@@ -278,7 +370,14 @@ body{
       errNoKey:'尚未配置 Key，请点右上角「设置」填写。', errNet:'请求失败：', errApi:'接口错误：',
       copy:'复制', copied:'已复制', you:'你', ai:'AI',
       delConv:'删除对话', confirmDel:'删除此对话？', token:'tokens',
-      defaultConv:'新对话', noFiles:'（附件）', maxFiles:'最多 4 个附件'
+      defaultConv:'新对话', noFiles:'（附件）', maxFiles:'最多 4 个附件',
+      gSkip:'跳过', gNext:'下一步', gDone:'开始使用', gClose:'✕',
+      gSteps:[
+        {t:'欢迎使用 Xizi AI', b:'一个 <b>API Key</b> 就能直连 DeepSeek、OpenAI、通义、智谱、Kimi 等大模型。<br>无需登录，Key 只存在你自己的浏览器里，安全免费。'},
+        {t:'第一步 · 配置 API Key', b:'点击右上角 <b>⚙ 设置</b>，选择供应商（推荐 <b>DeepSeek</b>），粘贴你的 <b>sk- 开头的 Key</b>，保存即可。'},
+        {t:'第二步 · 选择模型', b:'DeepSeek 有 <b>deepseek-chat</b>（快）和 <b>deepseek-reasoner</b>（深度推理）两个模型，可在设置或输入框左侧切换。'},
+        {t:'第三步 · 开聊', b:'在下方输入框打字，<b>Enter 发送</b>；点 <b>📎</b> 可发图片/文件；每个回复都会显示 <b>token 消耗</b>。左上角可新建多个对话窗口。'}
+      ]
     },
     en: {
       brandSub:'Multi-Model Hub', newConv:'New Chat', noKey:'No key', hasKey:'Key set',
@@ -293,7 +392,14 @@ body{
       errNoKey:'No key configured. Click ⚙ Settings.', errNet:'Request failed: ', errApi:'API error: ',
       copy:'Copy', copied:'Copied', you:'You', ai:'AI',
       delConv:'Delete chat', confirmDel:'Delete this chat?', token:'tokens',
-      defaultConv:'New chat', noFiles:'(files)', maxFiles:'Max 4 files'
+      defaultConv:'New chat', noFiles:'(files)', maxFiles:'Max 4 files',
+      gSkip:'Skip', gNext:'Next', gDone:'Get started', gClose:'✕',
+      gSteps:[
+        {t:'Welcome to Xizi AI', b:'One <b>API key</b> connects you to DeepSeek, OpenAI, Qwen, GLM, Kimi and more.<br>No login. Your key stays in your own browser.'},
+        {t:'Step 1 · Add your key', b:'Click <b>⚙ Settings</b> (top-right), pick a provider (recommended <b>DeepSeek</b>), paste your <b>sk-...</b> key and save.'},
+        {t:'Step 2 · Pick a model', b:'DeepSeek offers <b>deepseek-chat</b> (fast) and <b>deepseek-reasoner</b> (deep reasoning). Switch in settings or next to the input.'},
+        {t:'Step 3 · Chat', b:'Type below and press <b>Enter</b>. Tap <b>📎</b> to attach images/files. Each reply shows <b>token usage</b>. Create multiple chats on the left.'}
+      ]
     }
   };
   function t(k){ return (T[L]&&T[L][k])||k; }
@@ -358,16 +464,32 @@ body{
     var curKey = c.key || '';
     var curEp = c.endpoint || p.defaultEndpoint;
     var modelOpts = p.models.map(function(m){
-      return '<option value="'+m.v+'"'+(m.v===curModel?' selected':'')+'>'+m.n+'</option>';
+      return '<option value="'+m.v+'"'+(m.v===curModel?' selected':'')+'>'+m.n+(m.tag?'（'+m.tag+'）':'')+'</option>';
     }).join('');
+    var badges = p.models.map(function(m){
+      if(m.badge==='vision') return '<span class="badge vision">👁 视觉</span>';
+      if(m.badge==='reason') return '<span class="badge reason">🧠 推理</span>';
+      if(m.badge==='fast') return '<span class="badge fast">⚡ 快速</span>';
+      return '';
+    }).join('');
+    var keyLink = p.keyUrl ? '<a class="key-link" href="'+p.keyUrl+'" target="_blank" rel="noopener">🔑 获取 '+p.name+' API Key →</a>' : '';
+    // 当前选中模型的说明
+    var selModel = p.models.find(function(m){return m.v===curModel;}) || p.models[0];
     body.innerHTML =
-      '<label>'+t('lblEndpoint')+' <span style="color:var(--sub2)">（'+p.name+'）</span></label>'+
-      '<input type="text" id="endpointInput" value="'+curEp+'" placeholder="'+p.defaultEndpoint+'">'+
       '<label>'+t('lblKey')+'</label>'+
       '<input type="password" id="keyInput" value="'+curKey+'" placeholder="sk-..." autocomplete="off">'+
+      keyLink+
+      '<div class="sec-title">📡 接口与模型</div>'+
+      '<label>'+t('lblEndpoint')+'</label>'+
+      '<input type="text" id="endpointInput" value="'+curEp+'" placeholder="'+p.defaultEndpoint+'">'+
+      '<span class="field-hint">'+p.desc+'，接口地址一般无需修改。</span>'+
       '<label>'+t('lblModel')+'</label>'+
       '<select id="modelInput">'+modelOpts+'</select>'+
-      '<div class="hint" style="margin-top:10px;color:var(--sub2)">'+p.desc+'</div>';
+      '<span class="field-hint">'+badges+'</span>'+
+      '<div class="model-note"><b>模型说明：</b>'+selModel.note+'</div>'+
+      '<div class="sec-title">🎯 新手配置要点</div>'+
+      '<div class="model-note" style="border-style:dashed">'+p.guide+'</div>'+
+      (p.modelNote ? '<div class="model-note" style="border-style:dashed;margin-top:6px">'+p.modelNote+'</div>' : '');
   }
   function refreshKeyChip(){
     var k = (cfg().key||'').trim();
@@ -715,6 +837,60 @@ body{
     $('convTitle').textContent = activeConv().title||t('defaultConv');
   }
 
+  /* ============ 新手引导 ============ */
+  var GUIDE_KEY = 'xizi-ai-guide-done';
+  var guideStep = 0;
+  var guideEl = null;
+  function initGuide(){
+    // 已看过引导 或 已配置过 Key 则不再弹出
+    var seen = false;
+    try{ seen = localStorage.getItem(GUIDE_KEY)==='1'; }catch(e){}
+    if(seen) return;
+    var hasKey = Object.keys(store.get().providers||{}).some(function(k){ return store.get().providers[k].key; });
+    if(hasKey) return;
+    showGuide();
+  }
+  function showGuide(){
+    guideStep = 0;
+    renderGuide();
+  }
+  function renderGuide(){
+    var steps = T[L].gSteps;
+    if(guideEl) guideEl.remove();
+    guideEl = document.createElement('div');
+    guideEl.className = 'guide-mask';
+    var isLast = guideStep === steps.length-1;
+    var step = steps[guideStep];
+    guideEl.innerHTML =
+      '<div class="guide-card">'+
+        '<button class="g-close" type="button" aria-label="'+t('gClose')+'">✕</button>'+
+        '<div class="g-step">'+(guideStep===0?'':('步骤 '+(guideStep)+' / '+(steps.length-1)))+'</div>'+
+        '<h3>'+step.t+'</h3>'+
+        '<div class="g-body">'+step.b+'</div>'+
+        '<div class="g-dots">'+steps.map(function(_,i){return '<i class="'+(i===guideStep?'on':'')+'"></i>';}).join('')+'</div>'+
+        '<div class="g-btns">'+
+          (guideStep===0?'<button class="g-skip" type="button">'+t('gSkip')+'</button>':'<button class="g-skip" type="button">'+t('gSkip')+'</button>')+
+          '<button class="g-next" type="button">'+(isLast?t('gDone'):t('gNext'))+'</button>'+
+        '</div>'+
+      '</div>';
+    document.body.appendChild(guideEl);
+    guideEl.querySelector('.g-close').onclick = closeGuide;
+    guideEl.querySelector('.g-skip').onclick = closeGuide;
+    guideEl.querySelector('.g-next').onclick = function(){
+      if(isLast){ closeGuide(); }
+      else { guideStep++; renderGuide(); }
+    };
+    guideEl.addEventListener('click',function(e){ if(e.target===guideEl) return; });
+  }
+  function closeGuide(){
+    if(guideEl) guideEl.remove();
+    guideEl = null;
+    try{ localStorage.setItem(GUIDE_KEY,'1'); }catch(e){}
+    // 引导结束后若还没配 Key，主动打开设置面板方便用户
+    var hasKey = Object.keys(store.get().providers||{}).some(function(k){ return store.get().providers[k].key; });
+    if(!hasKey){ $('cfgPanel').classList.add('show'); }
+  }
+
   /* 事件绑定 */
   $('newConvBtn').addEventListener('click',newConv);
   $('cfgBtn').addEventListener('click',function(){ $('cfgPanel').classList.toggle('show'); renderCfgBody(); });
@@ -740,7 +916,18 @@ body{
   $('tempInput').addEventListener('change',function(){ saveCfgStore({temp:this.value}); });
   $('maxtokInput').addEventListener('change',function(){ saveCfgStore({maxtok:this.value}); });
 
+  /* 参数预设按钮 */
+  $('presetRow').addEventListener('click',function(e){
+    var b = e.target.closest('.preset'); if(!b) return;
+    var t = b.getAttribute('data-t'); var m = b.getAttribute('data-m');
+    $('tempInput').value = t; $('maxtokInput').value = m;
+    saveCfgStore({temp:t, maxtok:m});
+    $('presetRow').querySelectorAll('.preset').forEach(function(x){x.classList.remove('on');});
+    b.classList.add('on');
+  });
+
   init();
+  initGuide();
 })();
 </script>
 </body>
